@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { fixtureAdapter } from "../api/fixtures";
 import type { ApiAdapter } from "../api/adapter";
 import { getFixture } from "../api/fixtures";
-import { latestForecastSchema, type LatestForecast, type Observation } from "../api/types/contracts";
+import { createHttpAdapter } from "../api/http";
+import { latestForecastSchema, type LatestForecast, type LiveHistory, type Observation } from "../api/types/contracts";
 import LiveView, { formatUtc, observationAge } from "../features/live/LiveView";
 import { selectObservationRevisions, sourceSwitches, splitAtMissingIntervals, validBandPoints } from "../features/live/chart";
 
@@ -24,6 +25,32 @@ describe("LiveView", () => {
     expect(screen.getByText("SYNTHETIC FIXTURE")).toBeInTheDocument();
     expect(screen.getByText("EVENT PROBABILITY")).toBeInTheDocument();
     expect(screen.getAllByText(/01 Jan 2020 12:00:00 UTC/).length).toBeGreaterThan(0);
+  });
+
+  it("shows forecast target, coverage, source and observation availability clocks", async () => {
+    const response = latestForecastSchema.parse(getFixture("latest_available"));
+    const observations = await fixtureAdapter.getObservations();
+    const adapter: ApiAdapter = {
+      ...adapterFor("latest_available"),
+      getLatest: async () => ({
+        ...response,
+        forecast: {
+          ...response.forecast!,
+          applicability: { scope: "experimental_live" as const, imputed_features: [], outside_training_p01_p99: [] },
+        },
+      }),
+      getObservations: async () => observations,
+    };
+    render(<LiveView adapter={adapter} now={fixedNow} />);
+
+    expect(await screen.findByText("Probability of a new full-disk M1.0+ solar flare onset within the next 24 hours.")).toBeInTheDocument();
+    expect(screen.getByText("Forecast target").nextElementSibling).toHaveTextContent("goes_m1_onset_24h");
+    expect(screen.getByText("Applicability scope").nextElementSibling).toHaveTextContent("experimental_live");
+    expect(screen.getByText("XRS-A coverage").nextElementSibling).toHaveTextContent("100%");
+    expect(screen.getByText("XRS-B coverage").nextElementSibling).toHaveTextContent("100%");
+    expect(screen.getByText("GOES product").nextElementSibling).toHaveTextContent("fixture-goes-xrs · fixture-sat");
+    expect(screen.getByText("Latest usable sample available (UTC)").nextElementSibling).toHaveTextContent("01 Jan 2020 11:59:10 UTC");
+    expect(screen.getByText("Availability basis").nextElementSibling).toHaveTextContent("observed");
   });
 
   it("distinguishes unavailable forecasts and no forecast issues", async () => {
@@ -66,6 +93,66 @@ describe("LiveView", () => {
     render(<LiveView adapter={degradedAdapter} now={fixedNow} />);
     expect(await screen.findByText("Degraded data quality")).toBeInTheDocument();
     expect(screen.getByText("XRS-B · 1–8 Å: no valid samples")).toBeInTheDocument();
+  });
+
+  it("shows the missing-artifact reason in the HTTP pending state", async () => {
+    const response = latestForecastSchema.parse(getFixture("latest_unavailable"));
+    const observations = await fixtureAdapter.getObservations();
+    const adapter: ApiAdapter = {
+      ...createHttpAdapter(),
+      getLatest: async () => ({
+        ...response,
+        forecast: { ...response.forecast!, reason: "missing_artifact" },
+      }),
+      getObservations: async () => observations,
+    };
+    render(<LiveView adapter={adapter} now={fixedNow} />);
+
+    expect(await screen.findByText("Live probability pending validation")).toBeInTheDocument();
+    expect(screen.getByText("Forecast unavailable: A compatible trained model is unavailable.")).toBeInTheDocument();
+  });
+
+  it("labels experimental history versions and does not infer a null verified label", async () => {
+    const response = latestForecastSchema.parse(getFixture("latest_available"));
+    const observations = await fixtureAdapter.getObservations();
+    const runId = "live-goes18-experimental-v1";
+    const forecast = { ...response.forecast!, run_id: runId, bundle_id: "verified-model-bundle" };
+    const history: LiveHistory = {
+      schema_version: "0",
+      run_id: runId,
+      forecasts: [forecast],
+      outcomes: [{
+        forecast_id: forecast.forecast_id,
+        outcome_revision: "revision-1",
+        verified_at_utc: "2020-01-03T12:05:00Z",
+        label: {
+          issue_id: forecast.issue_id,
+          target_id: forecast.target_id,
+          label_version: "label-v1",
+          horizon_end_utc: forecast.horizon_end_utc,
+          state: "verified",
+          mature_at_utc: "2020-01-03T12:00:00Z",
+          y: null,
+          event_ids: [],
+          reason: null,
+        },
+      }],
+    };
+    const adapter: ApiAdapter = {
+      ...createHttpAdapter(),
+      getLatest: async () => ({ ...response, forecast }),
+      getObservations: async () => observations,
+      getLiveHistory: async () => history,
+    };
+    render(<LiveView adapter={adapter} now={fixedNow} />);
+
+    expect(await screen.findByRole("table", { name: /Hourly attempts from the experimental run/ })).toBeInTheDocument();
+    expect(screen.getAllByText("verified-model-bundle")).toHaveLength(2);
+    expect(screen.getByText("Verified · label not provided")).toBeInTheDocument();
+    const historyRow = screen.getByRole("row", { name: /verified-model-bundle/ });
+    expect(historyRow).toHaveTextContent("03 Jan 2020 12:05:00 UTC");
+    expect(historyRow).toHaveTextContent("03 Jan 2020 12:00:00 UTC");
+    expect(screen.queryByText("Verified · no M1.0+ onset")).not.toBeInTheDocument();
   });
 
   it("keeps a short-band receipt distinct from the provider and browser clocks", async () => {

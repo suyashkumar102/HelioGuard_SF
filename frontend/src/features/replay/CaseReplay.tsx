@@ -64,7 +64,7 @@ function PinnedForecast({ data, adapter }: { data: ForecastCase; adapter: HttpAd
   return (
     <section className="case-replay" aria-label="Historical forecast case">
       <div className="case-menu">
-        <span className="case-tag">Historical forecast · GOES-18</span>
+        <span className="case-tag">Curated historical regression case · GOES-18</span>
         <nav aria-label="Historical cases">
           <a aria-current={slug === "aug-07" ? "page" : undefined} href="/replay">07 Aug 2025</a>
           <a aria-current={slug === "aug-02" ? "page" : undefined} href="/replay?case=aug-02">02 Aug 2025</a>
@@ -74,7 +74,7 @@ function PinnedForecast({ data, adapter }: { data: ForecastCase; adapter: HttpAd
       <div className="case-grid">
         <article className="case-card">
           <div className="case-issued">Issued <time>{utc(f.issued_at_utc)}</time></div>
-          <h2>Chance of a new M1.0+ flare in 24 hours</h2>
+          <h2>Chance of a new full-disk M1.0+ flare onset in 24 hours</h2>
           <div className="case-prob">
             <div><strong>{percent(f.probability)}</strong>HelioGuard</div>
             <div><strong>{percent(data.persistence_probability)}</strong>XRS persistence</div>

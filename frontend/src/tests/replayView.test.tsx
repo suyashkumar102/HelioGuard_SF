@@ -24,6 +24,9 @@ describe("ReplayView", () => {
 
     expect(await screen.findByText(/Event probability: 25%/)).toBeInTheDocument();
     expect(screen.getByText("AS-ISSUED · OUTCOMES HIDDEN")).toBeInTheDocument();
+    expect(screen.getByText("HISTORICAL UTC CURSOR")).toBeInTheDocument();
+    expect(screen.getByText(/Simulated playback advances 1 historical hour per second/)).toBeInTheDocument();
+    expect(screen.getByText("Model version: fixture-bundle-01")).toBeInTheDocument();
     expect(screen.getByText("ARCHIVE DATA")).toBeInTheDocument();
     expect(screen.getByText("SYNTHETIC FIXTURE")).toBeInTheDocument();
     expect(screen.getByText("Outcomes are hidden in as-issued mode. Request scored results explicitly for this cursor to see server-permitted outcomes.")).toBeInTheDocument();

@@ -2,9 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import ExplainabilityView from "../features/explainability/ExplainabilityView";
 import VerificationView from "../features/verification/VerificationView";
+import { WarningPreview } from "../features/verification/WarningPreview";
+import { createHttpAdapter } from "../api/http";
 import { fixtureAdapter } from "../api/fixtures";
 import type { ApiAdapter } from "../api/adapter";
-import type { Verification } from "../api/types/contracts";
+import type { Verification, WarningPreviewResponse } from "../api/types/contracts";
 
 describe("HG-U04 explainability", () => {
   it("renders signed fixture contributions and conservative scale text", async () => {
@@ -14,7 +16,31 @@ describe("HG-U04 explainability", () => {
     expect(screen.getAllByText("+0.25").length).toBeGreaterThan(0);
     expect(screen.getByText("Positive factors (1)")).toBeInTheDocument();
     expect(screen.getByText("Negative factors (0)")).toBeInTheDocument();
+    expect(screen.getByText("Raw model base value")).toBeInTheDocument();
+    expect(screen.getByText("Server raw model output")).toBeInTheDocument();
+    expect(screen.getByText("Base value plus signed contributions reconciles with the server-provided raw model output.")).toBeInTheDocument();
     expect(screen.getByText(/not automatically percentage-point changes/i)).toBeInTheDocument();
+  });
+
+  it("withholds itemized contributions when they do not reconcile with the raw output", async () => {
+    const response = await fixtureAdapter.getLatest();
+    const adapter: ApiAdapter = {
+      ...fixtureAdapter,
+      getLatest: async () => ({
+        ...response,
+        forecast: {
+          ...response.forecast!,
+          explanation: { ...response.forecast!.explanation!, output_value: -0.5 },
+        },
+      }),
+    };
+    render(<ExplainabilityView adapter={adapter} />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Contributions do not reconcile with the server-provided raw model output",
+    );
+    expect(screen.queryByText("Positive factors (1)")).not.toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: "Readable feature-contribution details" })).not.toBeInTheDocument();
   });
 
   it("handles a valid forecast with no explanation", async () => {
@@ -69,6 +95,9 @@ describe("HG-U04 verification", () => {
     render(<VerificationView adapter={adapter} />);
     expect(await screen.findByText("RETROSPECTIVE DEVELOPMENT AUDIT")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /Reliability diagram/ })).toBeInTheDocument();
+    expect(screen.getAllByText(/1 of 2 reachable first onsets detected/)).not.toHaveLength(0);
+    expect(screen.getAllByText(/Unreachable and censored first-onset totals are not provided/)).not.toHaveLength(0);
+    expect(screen.getByText(/not uncertainty intervals for an individual forecast/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Explore the historical forecasts" })).toHaveAttribute(
       "href", expect.stringContaining("run=fixture-evidence-run"),
     );
@@ -133,5 +162,37 @@ describe("HG-U04 verification", () => {
     expect(screen.getByText(/Enter a known run ID/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Known verification run ID"), { target: { value: "known-run" } });
     fireEvent.click(screen.getByRole("button", { name: "Load verification" }));
+  });
+
+  it("labels warning policy comparisons as read-only and shows their burden metrics", async () => {
+    const report: WarningPreviewResponse = {
+      report: {
+        scope: "research_preview",
+        policy_count: 1,
+        scenarios: {
+          "0.35/2/0/0": {
+            "fold-a": {
+              hits: 1, events: 2, misses: 1, episode_precision: 0.5,
+              false_episodes: 1, warning_hours: 4, lead_minutes: 60, unresolved: 0,
+            },
+          },
+        },
+        december_expiry: {
+          onset_utc: "2020-12-27T00:00:00Z",
+          renewal: { true: [], false: [] },
+        },
+      },
+    };
+    const adapter = {
+      ...createHttpAdapter(),
+      getWarningPreview: async () => report,
+    };
+    render(<WarningPreview adapter={adapter} />);
+
+    fireEvent.click(await screen.findByText("Warning policy research preview · read-only"));
+    expect(screen.getByText(/This preview does not execute policies; no notification policy is active/)).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Recall (hits / events)" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "False episodes" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /activate|enable|issue/i })).not.toBeInTheDocument();
   });
 });

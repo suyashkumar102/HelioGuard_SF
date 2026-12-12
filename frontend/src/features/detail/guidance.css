@@ -7,6 +7,13 @@
 .hero-actions { margin-top: 1.6rem; pointer-events: auto }
 .hero-brand .hero-subtitle { color: #d6dfec; text-shadow: 0 1px 6px #000 }
 .hero-brand { background: radial-gradient(ellipse at left, #030509a8, transparent 72%) }
+.hero-context {
+  margin-top: .8rem;
+  color: #bec9dc;
+  font: 500 .68rem/1.5 var(--font-mono);
+  letter-spacing: .04em;
+  text-shadow: 0 1px 6px #000;
+}
 .hero-top-right { flex-direction: row }
 .solar-canvas.static-sun { background: radial-gradient(circle closest-side at 82% 50%, #ffd18c 0%, #e47624 45%, #7130134d 62%, transparent 86%) }
 .feature-detail-backdrop { background: radial-gradient(ellipse at 84% 22%, #253b5f 0%, #101b2e 37%, #030509 80%) }
@@ -113,8 +120,9 @@
   .app-view-nav a { font-size: .6rem; padding: .4rem .5rem; letter-spacing: .04em }
   .feature-detail:has(.case-replay, .case-message, .study-evidence) { padding-top: 5.5rem }
   .hero-brand { max-width: calc(100vw - 3rem) }
-  .hero-brand .hero-wordmark { font-size: 8vw; letter-spacing: .16em }
+  .hero-brand .hero-wordmark { font-size: clamp(1.9rem, 8vw, 2.5rem); letter-spacing: .16em }
   .hero-actions { align-items: flex-start; flex-direction: column }
+  .hero-actions .guide-action { min-height: 44px }
   .case-menu nav { gap: .65rem; font-size: .83rem }
   .case-issued { gap: .25rem; font-size: .8rem }
   .case-issued time { letter-spacing: 0; font-size: .73rem }

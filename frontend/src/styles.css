@@ -2550,6 +2550,17 @@ body .app-shell .app-view-nav--detail {
   line-height: 1.55;
 }
 
+.science-reconciliation {
+  margin: 0.55rem 0;
+  color: #b7e5cd;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.science-reconciliation.is-mismatch {
+  color: #fca5a5;
+}
+
 .science-scale-values {
   display: flex;
   gap: 1.5rem;
@@ -2576,13 +2587,29 @@ body .app-shell .app-view-nav--detail {
 
 .contribution-label { color: var(--text-muted); overflow-wrap: anywhere; }
 .contribution-track {
+  position: relative;
   display: block;
   height: 7px;
   background: rgba(232, 236, 242, 0.08);
 }
-.contribution-bar { display: block; height: 100%; min-width: 2px; }
+.contribution-track::before {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 1px;
+  content: "";
+  background: rgba(232, 236, 242, 0.48);
+}
+.contribution-bar {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: block;
+  height: 100%;
+}
 .contribution-bar.is-positive { background: var(--amber); }
-.contribution-bar.is-negative { background: var(--blue); }
+.contribution-bar.is-negative { background: var(--blue); transform: translateX(-100%); }
 .contribution-row strong { font-family: var(--font-mono); font-size: 0.62rem; text-align: right; }
 
 .science-table {

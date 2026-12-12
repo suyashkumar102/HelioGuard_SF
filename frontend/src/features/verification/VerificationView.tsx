@@ -169,13 +169,16 @@ export default function VerificationView({ adapter }: VerificationViewProps) {
             <article className="science-card">
               <h2>Quiet-event evidence</h2>
               {verification.study && <p className="science-muted">Eligibility requires {verification.study.quiet_proxy_hours} hours of complete XRS-B history below M1.0. First reported onsets are checked separately. Limited event support makes this analysis exploratory.</p>}
+              <p className="science-caveat">
+                These counts cover reachable first onsets in the scored cohort. Unreachable and censored first-onset totals are not provided by this v0 response.
+              </p>
               <dl className="science-details">
                 <div><dt>Eligible issues</dt><dd>{verification.quiet_summary.eligible_issue_count}</dd></div>
-                <div><dt>Distinct onsets</dt><dd>{verification.quiet_summary.distinct_onsets}</dd></div>
-                <div><dt>Detected</dt><dd>{verification.quiet_summary.detected_onsets}</dd></div>
-                <div><dt>Missed</dt><dd>{verification.quiet_summary.missed_onsets}</dd></div>
-                <div><dt>Warnings</dt><dd>{verification.quiet_summary.warning_count}</dd></div>
-                <div><dt>False warnings</dt><dd>{verification.quiet_summary.false_warning_count}</dd></div>
+                <div><dt>Reachable first onsets</dt><dd>{verification.quiet_summary.distinct_onsets}</dd></div>
+                <div><dt>Detected onsets</dt><dd>{verification.quiet_summary.detected_onsets}</dd></div>
+                <div><dt>Missed onsets</dt><dd>{verification.quiet_summary.missed_onsets}</dd></div>
+                <div><dt>Warning episodes</dt><dd>{verification.quiet_summary.warning_count}</dd></div>
+                <div><dt>False warning episodes</dt><dd>{verification.quiet_summary.false_warning_count}</dd></div>
                 <div><dt>Covered quiet days</dt><dd>{verification.quiet_summary.covered_quiet_days}</dd></div>
                 <div><dt>Median lead</dt><dd>{verification.quiet_summary.median_lead_hours === null ? "Unavailable" : `${verification.quiet_summary.median_lead_hours} h`}</dd></div>
               </dl>

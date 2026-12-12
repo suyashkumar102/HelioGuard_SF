@@ -32,9 +32,21 @@ describe("HelioGuard page routing", () => {
     expect(screen.getByRole("link", { name: "Open Live NOAA monitoring" })).toHaveAttribute("href", "/live");
     expect(screen.getByRole("link", { name: "Explore a real forecast" })).toHaveAttribute("href", "/replay");
     expect(screen.getByRole("link", { name: "See study results" })).toHaveAttribute("href", "/verification");
+    expect(screen.getByText(/Illustrative solar-system scene · historical forecast data/)).toBeInTheDocument();
+    expect(screen.getByText(/new full-disk M1\.0\+ solar flare onset within 24 hours/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open Explainable AI Predictions" })).toHaveAttribute("href", "/explainability");
     expect(screen.queryByText("EVENT PROBABILITY")).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Live solar monitoring" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["Explore a real forecast", "/replay", "Historical Forecast Replay"],
+    ["See study results", "/verification", "Forecast Verification & Model Performance"],
+  ])("navigates from the Home action %s without leaving the app", async (label, path, title) => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("link", { name: new RegExp(label) }));
+    expect(window.location.pathname).toBe(path);
+    expect(await screen.findByRole("heading", { name: title })).toBeInTheDocument();
   });
 
   it("navigates from the Live feature card and returns via browser history", async () => {

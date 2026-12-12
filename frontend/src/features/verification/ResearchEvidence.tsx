@@ -33,10 +33,10 @@ export function ResearchEvidence({ view }: { view: View }) {
         {quiet && (
           <p className="quiet-limit">
             <strong>{study.quiet_proxy_hours}-hour quiet period · {quiet.distinct_onsets > 0
-              ? `${quiet.detected_onsets} of ${quiet.distinct_onsets} first onsets detected.`
-              : "No eligible first onsets to evaluate."}</strong>
+              ? `${quiet.detected_onsets} of ${quiet.distinct_onsets} reachable first onsets detected.`
+              : "No reachable first onsets in the scored cohort."}</strong>
             {quiet.distinct_onsets > 0 && ` The model missed ${quiet.missed_onsets} at the ${Math.round(study.threshold * 100)}% threshold.`}
-            {" Live performance remains unproven."}
+            {" Unreachable and censored first-onset totals are not provided by this v0 response. Live performance remains unproven."}
           </p>
         )}
         <h2>GOES-18 · {study.model.replaceAll("_", " ")} · {study.calibration} mapping</h2>
@@ -82,7 +82,7 @@ function ReliabilityDiagram({ bins }: { bins: View["reliability_bins"] }) {
           );
         })}
       </svg>
-      <figcaption>The diagonal marks perfect agreement. Bars show 95% intervals for observed frequency using resampled UTC weeks, where supported.</figcaption>
+      <figcaption>The diagonal marks perfect agreement. Bars show 95% intervals for historical-bin observed frequency using resampled UTC weeks, where supported; they are not uncertainty intervals for an individual forecast.</figcaption>
     </figure>
   );
 }

@@ -101,11 +101,12 @@ function LandingPage({ onNavigate }: LandingPageProps) {
         </div>
         <div className="hero-brand" id="hero-brand">
           <h1 className="hero-wordmark" id="hero-wordmark">HELIOGUARD</h1>
-          <p className="hero-subtitle">Will an M-class or stronger solar flare begin in the next 24 hours? Replay a historical forecast using NOAA observations.</p>
+          <p className="hero-subtitle">Research prototype for forecasting a new full-disk M1.0+ solar flare onset within 24 hours. Explore historical forecast cases; this is not an operational warning.</p>
           <div className="hero-actions">
-            <a className="guide-action" href="/replay">Explore a real forecast <span aria-hidden="true">→</span></a>
-            <a className="guide-action secondary" href="/verification">See study results</a>
+            <RouteLink className="guide-action" to="replay" onNavigate={onNavigate}>Explore a real forecast <span aria-hidden="true">→</span></RouteLink>
+            <RouteLink className="guide-action secondary" to="verification" onNavigate={onNavigate}>See study results</RouteLink>
           </div>
+          <p className="hero-context">Illustrative solar-system scene · historical forecast data</p>
         </div>
         <div className="hero-top-right"><span className="mono-dim">Current time · </span><span className="mono-dim" id="hero-utc">00:00:00 UTC</span></div>
         <div className="time-controls" role="group" aria-label="Simulation speed">

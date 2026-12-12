@@ -25,8 +25,8 @@ function WarningStudy({ report }: { report: NonNullable<WarningPreviewResponse["
   });
   return (
     <details className="science-card">
-      <summary>Warning policy research preview</summary>
-      <p>{report.policy_count} policies on four saved development folds. Results can overlap across folds. No notification policy is active.</p>
+      <summary>Warning policy research preview · read-only</summary>
+      <p>{report.policy_count} policies on four saved development folds. Results can overlap across folds. This preview does not execute policies; no notification policy is active.</p>
       <div className="verification-run-form">
         <label htmlFor={`${controlId}-policy`}>Policy</label>
         <select id={`${controlId}-policy`} value={selected} onChange={event => setSelected(event.target.value)}>{policies}</select>

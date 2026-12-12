@@ -185,13 +185,13 @@ export default function ReplayView({ adapter }: ReplayViewProps) {
             <section className="replay-controls" aria-label="Replay timeline controls">
               <div className="replay-cursor-heading">
                 <div>
-                  <span className="replay-current-label">CURRENT REPLAY CURSOR</span>
+                  <span className="replay-current-label">HISTORICAL UTC CURSOR</span>
                   <output htmlFor="replay-cursor" className="replay-current-time" aria-live="polite">
                     <time dateTime={currentCursor ?? undefined}>{currentCursor}</time>
                   </output>
                   <span className="replay-current-readable">{formatUtc(currentCursor)}</span>
                 </div>
-                <span className="replay-step-note">Playback steps by 1 hour · Arrow keys step by 1 second</span>
+                <span className="replay-step-note">Simulated playback advances 1 historical hour per second · Arrow keys step by 1 second</span>
               </div>
 
               <label htmlFor="replay-cursor" className="replay-scrubber-label">Select historical cursor timestamp (UTC)</label>
@@ -353,6 +353,7 @@ export default function ReplayView({ adapter }: ReplayViewProps) {
                         ? `${forecast.baseline.method} · ${formatProbability(forecast.baseline.probability)}`
                         : "Not provided"}
                     </span>
+                    <span>Model version: {forecast.bundle_id ?? "Not provided"}</span>
                     <span>Input cutoff: {formatUtc(forecast.input_cutoff_utc)} · Horizon ends: {formatUtc(forecast.horizon_end_utc)}</span>
                     {forecast.applicability?.scope === "hindcast_only" && (
                       <details className="research-explanation">

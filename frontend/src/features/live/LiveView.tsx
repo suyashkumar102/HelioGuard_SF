@@ -151,7 +151,7 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
         <div>
           <span className="live-kicker">{experimental ? "EXPERIMENTAL LIVE FORECASTING · UTC" : "LIVE MONITORING · UTC"}</span>
           <p className="live-target">
-            Probability of a new M1.0+ solar flare onset within the next 24 hours.
+            Probability of a new full-disk M1.0+ solar flare onset within the next 24 hours.
           </p>
           {experimental && <p className="live-muted">Issued hourly from current GOES-18 readings. Prospective performance is unvalidated. Public warnings are disabled.</p>}
         </div>
@@ -196,7 +196,9 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
           {!experimental && adapter.mode === "http" && latest.status === "success" && (!record || record.reason === "missing_artifact") ? (
             <div className="pending-link">
               <h3>Live probability pending validation</h3>
-              <p>The research model has only been evaluated on historical data. Live observations are shown separately.</p>
+              <p>{record?.reason
+                ? `Forecast unavailable: ${abstentionReasons[record.reason] ?? record.reason}`
+                : "The research model has only been evaluated on historical data. Live observations are shown separately."}</p>
               <a href="/replay">Explore a real forecast →</a>
             </div>
           ) : <>
@@ -231,19 +233,25 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
           <h3>Forecast provenance</h3>
           {record ? (
             <dl className="live-details">
+              <Detail label="Nominal issue" value={formatUtc(record.nominal_issue_at_utc)} />
               <Detail label="Issued at" value={formatUtc(record.issued_at_utc)} />
-              <Detail label="Horizon start / issued" value={formatUtc(record.issued_at_utc)} />
               <Detail label="Horizon end" value={formatUtc(record.horizon_end_utc)} />
               <Detail label="Input cutoff" value={formatUtc(record.input_cutoff_utc)} />
+              <Detail label="Forecast target" value={record.target_id} />
               <Detail label="Forecast input sample" value={formatUtc(record.quality?.latest_sample_at_utc)} />
+              <Detail label="Applicability scope" value={record.applicability?.scope ?? "Not provided"} />
               <Detail label="Mode / record" value={record.mode} />
               <Detail label="Run" value={record.run_id} />
+              <Detail label="XRS-A coverage" value={percentage(record.quality?.coverage_by_band.xrs_a)} />
+              <Detail label="XRS-B coverage" value={percentage(record.quality?.coverage_by_band.xrs_b)} />
               <Detail label={experimental ? "Warning status" : "Research risk level"}
                 value={experimental ? "Monitor only · no approved notification policy" : record.risk_level ?? "Unavailable"} />
               {experimental && <Detail label="Model version" value={record.bundle_id ?? "Unavailable"} />}
               {experimental && <Detail label="Compatibility report SHA-256" value={record.experimental_compatibility_sha256 ?? "Unavailable"} />}
               <Detail label="Calibration state" value={experimental && record.calibration_state ? "Historical sigmoid calibration" : record.calibration_state ?? "Not provided"} />
-              <Detail label="Availability reason" value={record.reason ?? "Not provided"} />
+              <Detail label="Availability reason" value={record.reason
+                ? `${abstentionReasons[record.reason] ?? record.reason} (${record.reason})`
+                : "Not provided"} />
               <Detail label="Raw model score" value={record.explanation
                 ? `${record.explanation.output_value.toFixed(3)} (${record.explanation.scale.replaceAll("_", " ")})`
                 : "Unavailable"} />
@@ -258,6 +266,8 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
         <Detail label="GOES product" value={latestUsable ? `${latestUsable.product_id} · ${latestUsable.satellite_id}` : "Not provided"} />
         <Detail label="Latest usable XRS-B sample (UTC)" value={formatUtc(latestSample?.sample_at_utc)} />
         <Detail label="Latest usable XRS-A sample (UTC)" value={formatUtc(latestShortBand?.sample_at_utc)} />
+        <Detail label="Latest usable sample available (UTC)" value={formatUtc(latestUsable?.available_at_utc)} />
+        <Detail label="Availability basis" value={latestUsable?.availability_basis ?? "Not provided"} />
         <Detail label={latestSample ? "XRS-B bucket age" : "XRS-A bucket age"} value={observationAge(latestUsable?.bucket_end_utc, clock)} />
         <Detail label={latestSample ? "XRS-B local receipt (UTC)" : "XRS-A local receipt (UTC)"}
           value={latestUsable?.availability_basis === "observed" ? formatUtc(latestUsable.first_seen_at_utc) : "Not provided"} />
@@ -333,15 +343,30 @@ function ForecastHistory({ history }: { history: LiveHistory }) {
     <div className="study-table-scroll">
       <table className="science-table">
         <caption>Hourly attempts from the experimental run, newest first</caption>
-        <thead><tr><th scope="col">Issued (UTC)</th><th scope="col">Probability</th><th scope="col">Prospective verification</th></tr></thead>
+        <thead><tr>
+          <th scope="col">Issued (UTC)</th>
+          <th scope="col">Model version</th>
+          <th scope="col">Probability</th>
+          <th scope="col">Outcome status</th>
+          <th scope="col">Verified (UTC)</th>
+          <th scope="col">Maturity (UTC)</th>
+        </tr></thead>
         <tbody>{[...history.forecasts].reverse().map(forecast => {
-          const outcome = outcomes.get(forecast.forecast_id)?.label;
-          const result = outcome?.state === "verified" ? (outcome.y === 1 ? "M1.0+ onset" : "No M1.0+ onset")
-            : outcome?.state === "unverifiable" ? "Unverifiable"
-              : forecast.probability === null ? "Abstained" : "Awaiting settled daily reports";
+          const outcome = outcomes.get(forecast.forecast_id);
+          const label = outcome?.label;
+          const result = label?.state === "verified"
+            ? label.y === 1 ? "Verified · M1.0+ onset"
+              : label.y === 0 ? "Verified · no M1.0+ onset" : "Verified · label not provided"
+            : label?.state === "unverifiable" ? `Unverifiable${label.reason ? ` · ${label.reason}` : ""}`
+              : label?.state === "pending" ? `Pending${label.reason ? ` · ${label.reason}` : ""}`
+                : forecast.probability === null ? "Abstained" : "Awaiting settled daily reports";
           return <tr key={forecast.forecast_id}>
             <th scope="row">{formatUtc(forecast.issued_at_utc)}</th>
-            <td>{percentage(forecast.probability)}</td><td>{result}</td>
+            <td>{forecast.bundle_id ?? "Not provided"}</td>
+            <td>{percentage(forecast.probability)}</td>
+            <td>{result}</td>
+            <td>{label?.state === "verified" ? formatUtc(outcome?.verified_at_utc) : "Not verified"}</td>
+            <td>{formatUtc(label?.mature_at_utc)}</td>
           </tr>;
         })}</tbody>
       </table>
