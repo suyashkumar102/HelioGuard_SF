@@ -73,6 +73,24 @@ def test_latest_forecast_has_explicit_empty_state(client):
     }
 
 
+def test_offline_demo_withholds_live_forecast(client, tmp_path):
+    config = settings.model_copy(update={
+        "ledger_path": tmp_path / "offline.sqlite",
+        "web_root": None,
+        "offline_demo": True,
+    })
+    with TestClient(create_app(config)) as offline:
+        response = offline.get("/api/v1/forecasts/latest")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "schema_version": "0",
+        "forecast": None,
+        "empty_reason": "no_forecast",
+        "offline_demo": True,
+    }
+
+
 def test_observations_reject_unbounded_or_invalid_ranges(client):
     invalid = client.get(
         "/api/v1/observations",
