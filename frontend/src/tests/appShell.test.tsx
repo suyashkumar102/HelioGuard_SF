@@ -53,7 +53,7 @@ describe("HelioGuard page routing", () => {
   });
 
   it.each([
-    ["/explainability", "Explainable AI Predictions"],
+    ["/explainability", "Why this forecast?"],
     ["/replay", "Historical Forecast Replay"],
     ["/verification", "Forecast Verification & Model Performance"],
     ["/support", "Supporting Information"],
@@ -65,8 +65,8 @@ describe("HelioGuard page routing", () => {
       expect(await screen.findByRole("slider", { name: /Select historical cursor timestamp/ })).toBeInTheDocument();
       expect(screen.getByText("SYNTHETIC FIXTURE")).toBeInTheDocument();
     } else if (path === "/explainability") {
-      expect(await screen.findByText("SYNTHETIC FIXTURE")).toBeInTheDocument();
-      expect(screen.getByText(/Positive contributions/)).toBeInTheDocument();
+      expect(await screen.findByText("Synthetic fixture")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "What moved the model score" })).toBeInTheDocument();
     } else if (path === "/verification") {
       expect(await screen.findByText("SYNTHETIC FIXTURE")).toBeInTheDocument();
       expect((await screen.findAllByText(/Development evidence/)).length).toBeGreaterThan(0);

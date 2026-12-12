@@ -7,14 +7,50 @@ import type { ApiAdapter } from "../api/adapter";
 import type { Verification } from "../api/types/contracts";
 
 describe("HG-U04 explainability", () => {
-  it("renders signed fixture contributions and conservative scale text", async () => {
+  it("explains signed fixture contributions and keeps raw scores in a disclosure", async () => {
     render(<ExplainabilityView adapter={fixtureAdapter} />);
-    expect(await screen.findByText("SYNTHETIC FIXTURE")).toBeInTheDocument();
+    expect(await screen.findByText("Synthetic fixture")).toBeInTheDocument();
     expect(screen.getByText("25%")).toBeInTheDocument();
-    expect(screen.getAllByText("+0.25").length).toBeGreaterThan(0);
-    expect(screen.getByText("Positive factors (1)")).toBeInTheDocument();
-    expect(screen.getByText("Negative factors (0)")).toBeInTheDocument();
-    expect(screen.getByText(/not automatically percentage-point changes/i)).toBeInTheDocument();
+    expect(screen.getByText("Raised the score").closest("li")).toHaveAttribute("data-direction", "higher");
+    const disclosure = screen.getByText("Model details and raw scores");
+    expect(disclosure.closest("details")).not.toHaveAttribute("open");
+    fireEvent.click(disclosure);
+    expect(disclosure.closest("details")).toHaveAttribute("open");
+    expect(screen.getByText("+0.25")).toBeVisible();
+    expect(screen.getByText(/percentage-point changes/)).toBeVisible();
+  });
+
+  it("shows the reference and ranks two negative drivers by magnitude", async () => {
+    const fixture = await fixtureAdapter.getLatest();
+    const adapter: ApiAdapter = {
+      ...fixtureAdapter,
+      getLatest: async () => ({
+        ...fixture,
+        forecast: {
+          ...fixture.forecast!,
+          probability: 0.12,
+          baseline: { method: "xrs_persistence", probability: 0.3 },
+          explanation: {
+            scale: "log_odds" as const,
+            base_value: 0,
+            output_value: -3,
+            contributions: [
+              { feature_group: "recent activity", value: -1 },
+              { feature_group: "background", value: -2 },
+            ],
+          },
+        },
+      }),
+    };
+    render(<ExplainabilityView adapter={adapter} />);
+    expect(await screen.findByText("12%")).toBeInTheDocument();
+    expect(screen.getByText("30%")).toBeInTheDocument();
+    expect(screen.getByText(/largest effect and lowered the score/)).toHaveTextContent("Background X-ray flux");
+    const [first, second] = screen.getAllByRole("listitem");
+    expect(first).toHaveTextContent("Background X-ray flux");
+    expect(second).toHaveTextContent("Recent solar activity");
+    expect(first).toHaveAttribute("data-direction", "lower");
+    expect(second).toHaveAttribute("data-direction", "lower");
   });
 
   it("handles a valid forecast with no explanation", async () => {

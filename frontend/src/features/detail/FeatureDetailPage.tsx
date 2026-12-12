@@ -26,8 +26,8 @@ const details: Record<DetailRoute, {
   },
   explainability: {
     number: "02",
-    title: "Explainable AI Predictions",
-    description: "Signed feature attributions for forecast interpretation.",
+    title: "Why this forecast?",
+    description: "See which solar measurements raised or lowered the model’s score.",
   },
   replay: {
     number: "03",
@@ -48,17 +48,18 @@ const details: Record<DetailRoute, {
 
 export default function FeatureDetailPage({ route, adapter, onNavigate }: FeatureDetailPageProps) {
   const detail = details[route];
+  const isExplainability = route === "explainability";
   const params = new URLSearchParams(window.location.search);
 
   return (
-    <main className="feature-detail" aria-labelledby="feature-detail-title">
+    <main className={isExplainability ? "feature-detail feature-detail--explainability" : "feature-detail"} aria-labelledby="feature-detail-title">
       <div className="feature-detail-backdrop" aria-hidden="true" />
 
       <header className="feature-detail-heading">
         <RouteLink to="home" onNavigate={onNavigate} className="detail-back-link">
           <span aria-hidden="true">←</span> Main page
         </RouteLink>
-        <p className="detail-kicker">FEATURE {detail.number} / 05</p>
+        {!isExplainability && <p className="detail-kicker">FEATURE {detail.number} / 05</p>}
         <h1 id="feature-detail-title" tabIndex={-1}>{detail.title}</h1>
         <p className="detail-description">{detail.description}</p>
       </header>
