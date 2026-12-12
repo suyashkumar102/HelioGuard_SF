@@ -1,0 +1,545 @@
+{
+  "schema_version": "0",
+  "fixture_only": true,
+  "latest_no_forecast": {
+    "schema_version": "0",
+    "forecast": null,
+    "empty_reason": "no_forecast"
+  },
+  "latest_available": {
+    "schema_version": "0",
+    "forecast": {
+      "forecast_id": "fixture-forecast-01",
+      "run_id": "fixture-live-01",
+      "mode": "live",
+      "issue_id": "fixture-issue-01",
+      "target_id": "goes_m1_onset_24h",
+      "nominal_issue_at_utc": "2020-01-01T12:00:00Z",
+      "issued_at_utc": "2020-01-01T12:00:00Z",
+      "input_cutoff_utc": "2020-01-01T12:00:00Z",
+      "horizon_end_utc": "2020-01-02T12:00:00Z",
+      "snapshot_id": "fixture-snapshot-01",
+      "bundle_id": "fixture-bundle-01",
+      "policy_id": "fixture-policy-01",
+      "availability": "available",
+      "reason": null,
+      "quality": {
+        "state": "normal",
+        "latest_sample_at_utc": "2020-01-01T11:58:00Z",
+        "coverage_by_band": {
+          "xrs_a": 1,
+          "xrs_b": 1
+        }
+      },
+      "probability": 0.25,
+      "calibration_state": "validated",
+      "baseline": {
+        "method": "fixture-persistence",
+        "probability": 0.12
+      },
+      "explanation": {
+        "scale": "log_odds",
+        "base_value": -1.25,
+        "output_value": -1,
+        "contributions": [
+          {
+            "feature_group": "long_band_level",
+            "value": 0.25,
+            "display_value": 3e-7,
+            "display_unit": "W/m²"
+          }
+        ]
+      },
+      "risk_level": "moderate"
+    },
+    "empty_reason": null
+  },
+  "latest_valid_zero": {
+    "schema_version": "0",
+    "forecast": {
+      "forecast_id": "fixture-zero-forecast",
+      "run_id": "fixture-zero-live",
+      "mode": "live",
+      "issue_id": "fixture-zero-issue",
+      "target_id": "goes_m1_onset_24h",
+      "nominal_issue_at_utc": "2020-01-01T12:00:00Z",
+      "issued_at_utc": "2020-01-01T12:00:00Z",
+      "input_cutoff_utc": "2020-01-01T12:00:00Z",
+      "horizon_end_utc": "2020-01-02T12:00:00Z",
+      "snapshot_id": "fixture-snapshot-01",
+      "bundle_id": "fixture-bundle-01",
+      "policy_id": null,
+      "availability": "available",
+      "reason": null,
+      "quality": {
+        "state": "normal",
+        "latest_sample_at_utc": "2020-01-01T11:58:00Z",
+        "coverage_by_band": {
+          "xrs_a": 1,
+          "xrs_b": 1
+        }
+      },
+      "probability": 0,
+      "calibration_state": "identity",
+      "baseline": {
+        "method": "fixture-persistence",
+        "probability": 0.12
+      },
+      "explanation": null,
+      "risk_level": null
+    },
+    "empty_reason": null
+  },
+  "latest_unavailable": {
+    "schema_version": "0",
+    "forecast": {
+      "forecast_id": "fixture-forecast-02",
+      "run_id": "fixture-live-01",
+      "mode": "live",
+      "issue_id": "fixture-issue-02",
+      "target_id": "goes_m1_onset_24h",
+      "nominal_issue_at_utc": "2020-01-01T13:00:00Z",
+      "issued_at_utc": "2020-01-01T13:00:00Z",
+      "input_cutoff_utc": "2020-01-01T12:59:00Z",
+      "horizon_end_utc": "2020-01-02T13:00:00Z",
+      "snapshot_id": "fixture-snapshot-01",
+      "bundle_id": "fixture-bundle-01",
+      "policy_id": "fixture-policy-01",
+      "availability": "unavailable",
+      "reason": "stale_observations",
+      "quality": {
+        "state": "unavailable",
+        "latest_sample_at_utc": "2020-01-01T11:58:00Z",
+        "coverage_by_band": {
+          "xrs_a": null,
+          "xrs_b": null
+        }
+      },
+      "probability": null,
+      "calibration_state": null,
+      "baseline": null,
+      "explanation": null,
+      "risk_level": null
+    },
+    "empty_reason": null
+  },
+  "replay_as_issued": {
+    "schema_version": "0",
+    "run_id": "fixture-live-01",
+    "replay_kind": "archive",
+    "as_of_utc": "2020-01-01T12:00:20Z",
+    "view": "as_issued",
+    "observations": [
+      {
+        "product_id": "fixture-goes-xrs",
+        "satellite_id": "fixture-sat",
+        "sample_at_utc": "2020-01-01T11:58:00Z",
+        "bucket_end_utc": "2020-01-01T11:59:00Z",
+        "available_at_utc": "2020-01-01T11:59:10Z",
+        "availability_basis": "observed",
+        "revision": 0,
+        "quality_flags": [],
+        "raw_ref": "fixture-capture-01",
+        "band": "xrs_a",
+        "flux_w_m2": 1e-8
+      },
+      {
+        "product_id": "fixture-goes-xrs",
+        "satellite_id": "fixture-sat",
+        "sample_at_utc": "2020-01-01T11:58:00Z",
+        "bucket_end_utc": "2020-01-01T11:59:00Z",
+        "available_at_utc": "2020-01-01T11:59:10Z",
+        "availability_basis": "observed",
+        "revision": 0,
+        "quality_flags": [],
+        "raw_ref": "fixture-capture-01",
+        "band": "xrs_b",
+        "flux_w_m2": 3e-7
+      }
+    ],
+    "forecasts": [
+      {
+        "forecast_id": "fixture-forecast-01",
+        "run_id": "fixture-live-01",
+        "mode": "live",
+        "issue_id": "fixture-issue-01",
+        "target_id": "goes_m1_onset_24h",
+        "nominal_issue_at_utc": "2020-01-01T12:00:00Z",
+        "issued_at_utc": "2020-01-01T12:00:00Z",
+        "input_cutoff_utc": "2020-01-01T12:00:00Z",
+        "horizon_end_utc": "2020-01-02T12:00:00Z",
+        "snapshot_id": "fixture-snapshot-01",
+        "bundle_id": "fixture-bundle-01",
+        "policy_id": "fixture-policy-01",
+        "availability": "available",
+        "reason": null,
+        "quality": {
+          "state": "normal",
+          "latest_sample_at_utc": "2020-01-01T11:58:00Z",
+          "coverage_by_band": {
+            "xrs_a": 1,
+            "xrs_b": 1
+          }
+        },
+        "probability": 0.25,
+        "calibration_state": "validated",
+        "baseline": {
+          "method": "fixture-persistence",
+          "probability": 0.12
+        },
+        "explanation": {
+          "scale": "log_odds",
+          "base_value": -1.25,
+          "output_value": -1,
+          "contributions": [
+            {
+              "feature_group": "long_band_level",
+              "value": 0.25,
+              "display_value": 3e-7,
+              "display_unit": "W/m²"
+            }
+          ]
+        },
+        "risk_level": "moderate"
+      }
+    ],
+    "advisories": [
+      {
+        "advisory_id": "fixture-advisory-01",
+        "forecast_id": "fixture-forecast-01",
+        "episode_id": "fixture-episode-01",
+        "policy_id": "fixture-policy-01",
+        "triggered_at_utc": "2020-01-01T12:00:00Z",
+        "state": "recorded",
+        "reason": null
+      }
+    ],
+    "outcomes": []
+  },
+  "replay_scored_before_maturity": {
+    "schema_version": "0",
+    "run_id": "fixture-live-01",
+    "replay_kind": "archive",
+    "as_of_utc": "2020-01-01T12:00:20Z",
+    "view": "scored",
+    "observations": [
+      {
+        "product_id": "fixture-goes-xrs",
+        "satellite_id": "fixture-sat",
+        "sample_at_utc": "2020-01-01T11:58:00Z",
+        "bucket_end_utc": "2020-01-01T11:59:00Z",
+        "available_at_utc": "2020-01-01T11:59:10Z",
+        "availability_basis": "observed",
+        "revision": 0,
+        "quality_flags": [],
+        "raw_ref": "fixture-capture-01",
+        "band": "xrs_a",
+        "flux_w_m2": 1e-8
+      },
+      {
+        "product_id": "fixture-goes-xrs",
+        "satellite_id": "fixture-sat",
+        "sample_at_utc": "2020-01-01T11:58:00Z",
+        "bucket_end_utc": "2020-01-01T11:59:00Z",
+        "available_at_utc": "2020-01-01T11:59:10Z",
+        "availability_basis": "observed",
+        "revision": 0,
+        "quality_flags": [],
+        "raw_ref": "fixture-capture-01",
+        "band": "xrs_b",
+        "flux_w_m2": 3e-7
+      }
+    ],
+    "forecasts": [
+      {
+        "forecast_id": "fixture-forecast-01",
+        "run_id": "fixture-live-01",
+        "mode": "live",
+        "issue_id": "fixture-issue-01",
+        "target_id": "goes_m1_onset_24h",
+        "nominal_issue_at_utc": "2020-01-01T12:00:00Z",
+        "issued_at_utc": "2020-01-01T12:00:00Z",
+        "input_cutoff_utc": "2020-01-01T12:00:00Z",
+        "horizon_end_utc": "2020-01-02T12:00:00Z",
+        "snapshot_id": "fixture-snapshot-01",
+        "bundle_id": "fixture-bundle-01",
+        "policy_id": "fixture-policy-01",
+        "availability": "available",
+        "reason": null,
+        "quality": {
+          "state": "normal",
+          "latest_sample_at_utc": "2020-01-01T11:58:00Z",
+          "coverage_by_band": {
+            "xrs_a": 1,
+            "xrs_b": 1
+          }
+        },
+        "probability": 0.25,
+        "calibration_state": "validated",
+        "baseline": {
+          "method": "fixture-persistence",
+          "probability": 0.12
+        },
+        "explanation": {
+          "scale": "log_odds",
+          "base_value": -1.25,
+          "output_value": -1,
+          "contributions": [
+            {
+              "feature_group": "long_band_level",
+              "value": 0.25,
+              "display_value": 3e-7,
+              "display_unit": "W/m²"
+            }
+          ]
+        },
+        "risk_level": "moderate"
+      }
+    ],
+    "advisories": [
+      {
+        "advisory_id": "fixture-advisory-01",
+        "forecast_id": "fixture-forecast-01",
+        "episode_id": "fixture-episode-01",
+        "policy_id": "fixture-policy-01",
+        "triggered_at_utc": "2020-01-01T12:00:00Z",
+        "state": "recorded",
+        "reason": null
+      }
+    ],
+    "outcomes": []
+  },
+  "replay_scored_after_maturity": {
+    "schema_version": "0",
+    "run_id": "fixture-live-01",
+    "replay_kind": "archive",
+    "as_of_utc": "2020-01-02T12:40:00Z",
+    "view": "scored",
+    "observations": [
+      {
+        "product_id": "fixture-goes-xrs",
+        "satellite_id": "fixture-sat",
+        "sample_at_utc": "2020-01-01T11:58:00Z",
+        "bucket_end_utc": "2020-01-01T11:59:00Z",
+        "available_at_utc": "2020-01-01T11:59:10Z",
+        "availability_basis": "observed",
+        "revision": 0,
+        "quality_flags": [],
+        "raw_ref": "fixture-capture-01",
+        "band": "xrs_a",
+        "flux_w_m2": 1e-8
+      },
+      {
+        "product_id": "fixture-goes-xrs",
+        "satellite_id": "fixture-sat",
+        "sample_at_utc": "2020-01-01T11:58:00Z",
+        "bucket_end_utc": "2020-01-01T11:59:00Z",
+        "available_at_utc": "2020-01-01T12:03:00Z",
+        "availability_basis": "observed",
+        "revision": 1,
+        "quality_flags": [],
+        "raw_ref": "fixture-capture-02",
+        "band": "xrs_b",
+        "flux_w_m2": 9e-7
+      },
+      {
+        "product_id": "fixture-goes-xrs",
+        "satellite_id": "fixture-sat",
+        "sample_at_utc": "2020-01-01T11:59:00Z",
+        "bucket_end_utc": "2020-01-01T12:00:00Z",
+        "available_at_utc": "2020-01-01T12:00:30Z",
+        "availability_basis": "observed",
+        "revision": 0,
+        "quality_flags": [],
+        "raw_ref": "fixture-capture-02",
+        "band": "xrs_a",
+        "flux_w_m2": 1.1e-8
+      }
+    ],
+    "forecasts": [
+      {
+        "forecast_id": "fixture-forecast-01",
+        "run_id": "fixture-live-01",
+        "mode": "live",
+        "issue_id": "fixture-issue-01",
+        "target_id": "goes_m1_onset_24h",
+        "nominal_issue_at_utc": "2020-01-01T12:00:00Z",
+        "issued_at_utc": "2020-01-01T12:00:00Z",
+        "input_cutoff_utc": "2020-01-01T12:00:00Z",
+        "horizon_end_utc": "2020-01-02T12:00:00Z",
+        "snapshot_id": "fixture-snapshot-01",
+        "bundle_id": "fixture-bundle-01",
+        "policy_id": "fixture-policy-01",
+        "availability": "available",
+        "reason": null,
+        "quality": {
+          "state": "normal",
+          "latest_sample_at_utc": "2020-01-01T11:58:00Z",
+          "coverage_by_band": {
+            "xrs_a": 1,
+            "xrs_b": 1
+          }
+        },
+        "probability": 0.25,
+        "calibration_state": "validated",
+        "baseline": {
+          "method": "fixture-persistence",
+          "probability": 0.12
+        },
+        "explanation": {
+          "scale": "log_odds",
+          "base_value": -1.25,
+          "output_value": -1,
+          "contributions": [
+            {
+              "feature_group": "long_band_level",
+              "value": 0.25,
+              "display_value": 3e-7,
+              "display_unit": "W/m²"
+            }
+          ]
+        },
+        "risk_level": "moderate"
+      },
+      {
+        "forecast_id": "fixture-forecast-02",
+        "run_id": "fixture-live-01",
+        "mode": "live",
+        "issue_id": "fixture-issue-02",
+        "target_id": "goes_m1_onset_24h",
+        "nominal_issue_at_utc": "2020-01-01T13:00:00Z",
+        "issued_at_utc": "2020-01-01T13:00:00Z",
+        "input_cutoff_utc": "2020-01-01T12:59:00Z",
+        "horizon_end_utc": "2020-01-02T13:00:00Z",
+        "snapshot_id": "fixture-snapshot-01",
+        "bundle_id": "fixture-bundle-01",
+        "policy_id": "fixture-policy-01",
+        "availability": "unavailable",
+        "reason": "stale_observations",
+        "quality": {
+          "state": "unavailable",
+          "latest_sample_at_utc": "2020-01-01T11:58:00Z",
+          "coverage_by_band": {
+            "xrs_a": null,
+            "xrs_b": null
+          }
+        },
+        "probability": null,
+        "calibration_state": null,
+        "baseline": null,
+        "explanation": null,
+        "risk_level": null
+      }
+    ],
+    "advisories": [
+      {
+        "advisory_id": "fixture-advisory-01",
+        "forecast_id": "fixture-forecast-01",
+        "episode_id": "fixture-episode-01",
+        "policy_id": "fixture-policy-01",
+        "triggered_at_utc": "2020-01-01T12:00:00Z",
+        "state": "recorded",
+        "reason": null
+      }
+    ],
+    "outcomes": [
+      {
+        "forecast_id": "fixture-forecast-01",
+        "outcome_revision": "fixture-outcome-01",
+        "verified_at_utc": "2020-01-02T12:35:00Z",
+        "label": {
+          "issue_id": "fixture-issue-01",
+          "target_id": "goes_m1_onset_24h",
+          "label_version": "fixture-label-01",
+          "horizon_end_utc": "2020-01-02T12:00:00Z",
+          "state": "verified",
+          "mature_at_utc": "2020-01-02T12:30:00Z",
+          "y": 1,
+          "event_ids": [
+            "fixture-onset-01"
+          ],
+          "reason": null
+        }
+      }
+    ]
+  },
+  "verification_response": {
+    "schema_version": "0",
+    "verification": {
+      "run_id": "fixture-evidence-run",
+      "target_id": "goes_m1_onset_24h",
+      "split_id": "fixture-development-split",
+      "claim_state": "development",
+      "eligible_count": 12,
+      "issued_count": 11,
+      "verified_count": 10,
+      "positive_count": 2,
+      "reference_method": "fixture_climatology",
+      "reliability_method": "fixture_candidate",
+      "methods": {
+        "fixture_candidate": {
+          "support_count": 10,
+          "brier_score": 0.17,
+          "brier_skill_vs_reference": 0.1052631579,
+          "log_loss": null,
+          "average_precision": null,
+          "true_skill_statistic": null,
+          "precision": null,
+          "recall": null,
+          "false_positive_rate": null,
+          "false_alarm_ratio": null
+        },
+        "fixture_climatology": {
+          "support_count": 10,
+          "brier_score": 0.19,
+          "brier_skill_vs_reference": 0,
+          "log_loss": null,
+          "average_precision": null,
+          "true_skill_statistic": null,
+          "precision": null,
+          "recall": null,
+          "false_positive_rate": null,
+          "false_alarm_ratio": null
+        }
+      },
+      "paired_intervals": [
+        {
+          "metric": "brier_score_delta",
+          "method": "fixture_candidate",
+          "reference_method": "fixture_climatology",
+          "estimate": -0.02,
+          "lower": -0.08,
+          "upper": 0.03,
+          "confidence_level": 0.95,
+          "resampling_id": "fixture-block-example"
+        }
+      ],
+      "quiet_summary": {
+        "eligible_issue_count": 5,
+        "distinct_onsets": 2,
+        "detected_onsets": 1,
+        "missed_onsets": 1,
+        "warning_count": 2,
+        "false_warning_count": 1,
+        "covered_quiet_days": 0.2083333333,
+        "median_lead_hours": 5
+      },
+      "reliability_bins": [
+        {
+          "lower": 0,
+          "upper": 0.5,
+          "n": 10,
+          "mean_probability": 0.25,
+          "observed_rate": 0.2
+        },
+        {
+          "lower": 0.5,
+          "upper": 1,
+          "n": 0,
+          "mean_probability": null,
+          "observed_rate": null
+        }
+      ]
+    }
+  }
+}
