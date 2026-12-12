@@ -1,0 +1,140 @@
+.app-view-nav {
+  position: fixed;
+  top: 1.25rem;
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  max-width: calc(100vw - 2rem);
+  gap: 0.15rem;
+  transform: translateX(-50%);
+  border: 1px solid rgba(232, 236, 242, 0.12);
+  border-radius: 999px;
+  padding: 0.2rem;
+  background: rgba(3, 5, 9, 0.72);
+  backdrop-filter: blur(10px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+body:not(.in-features) .app-view-nav:not(.app-view-nav--detail),
+body:not(.in-features) .app-status,
+body:not(.in-features) .forecast-state {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app-view-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.app-view-nav a {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  color: #8A93A6;
+  padding: 0.42rem 0.78rem;
+  font-family: "Geist Mono", monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.app-view-nav a:focus-visible {
+  outline: 2px solid #F59E0B;
+  outline-offset: 2px;
+}
+
+.app-view-nav a.is-active {
+  color: #E8ECF2;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.app-view-nav a:hover {
+  color: #E8ECF2;
+}
+
+.app-status {
+  position: fixed;
+  right: 1.25rem;
+  top: 4.25rem;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  color: #8A93A6;
+  font-family: "Geist Mono", monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.status-dot::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: #10B981;
+}
+
+.status-dot.synthetic::before {
+  background: #F59E0B;
+}
+
+.status-error {
+  color: #DC2626;
+}
+
+.forecast-state {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 30;
+  width: min(300px, calc(100vw - 2.5rem));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  text-align: right;
+  color: #8A93A6;
+  font-family: "Geist Mono", monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.forecast-state strong {
+  color: #E8ECF2;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .app-view-nav {
+    top: 0.65rem;
+  }
+
+  .app-status {
+    top: 3.2rem;
+    right: 0.65rem;
+  }
+
+  .forecast-state {
+    top: auto;
+    bottom: 0.65rem;
+    right: 0.65rem;
+  }
+
+  .app-status,
+  .forecast-state {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-view-nav,
+  .app-status {
+    transition: none;
+  }
+}

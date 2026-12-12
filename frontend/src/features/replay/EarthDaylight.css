@@ -1,0 +1,98 @@
+.earth-daylight {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border-low);
+  background: #030509;
+}
+
+.earth-daylight .replay-control-button:focus-visible,
+.earth-daylight-caption a:focus-visible,
+.earth-daylight-canvas canvas:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+
+.earth-daylight-toolbar,
+.earth-daylight-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.85rem 1rem;
+}
+
+.earth-daylight-toolbar > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  flex: 1 1 10rem;
+}
+
+.earth-daylight-toolbar h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  line-height: 1.2;
+}
+
+.earth-daylight-toolbar time {
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.earth-daylight-caption {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.earth-daylight-frame {
+  position: relative;
+  overflow: hidden;
+  flex: 1 0 clamp(19rem, 32vw, 30rem);
+}
+
+.earth-daylight-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.earth-daylight-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 1rem;
+  color: var(--text-main);
+  background: #030509;
+  text-align: center;
+}
+
+.earth-daylight-caption a {
+  color: var(--text-main);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.earth-daylight-message:has(svg) { grid-template-columns: minmax(0, 1fr); padding: .5rem }
+.earth-daylight-message svg { width: 100%; max-height: min(60vw, 15rem) }
+
+@media (max-width: 800px) {
+  .earth-daylight-frame {
+    flex-basis: min(78vw, 24rem);
+  }
+
+  .earth-daylight-toolbar,
+  .earth-daylight-caption {
+    padding: 0.7rem;
+  }
+}
