@@ -1,0 +1,23 @@
+# HelioGuard detail page artwork
+
+Generated using the built-in image tool. These are illustrations, not observations. The 768 and 1536 pixel JPEG exports are used as responsive backgrounds.
+
+## live
+
+Create one original high-quality landscape image for the live detail-page background of a dark solar-weather research dashboard. An extreme ultraviolet inspired close-up of the Sun's active limb, a single large arching solar prominence above extremely detailed orange plasma texture. The limb enters the canvas from the bottom right and fills the upper right. Nearly black space in the left third. Science-inspired illustration of solar monitoring, no satellite. Premium quiet deep-space editorial art, photographic physical textures, dramatic but controlled highlights, obsidian and navy shadows, no typography or graphics (except the sparse physical-field lines explicitly called for), no logos, no watermarks, no borders, no interface. Make the main subject legible under a dark CSS scrim and leave dark negative space for a white heading. Approximate aspect ratio 3:2 or wider.
+
+## explainability
+
+Create one original high-quality landscape image for the explainability detail-page background of a dark solar-weather research dashboard. An isolated dark crimson sunspot cluster in extreme macro on the Sun's photosphere, magnetic field lines revealed as a handful of thin pale cyan traces curving above its surface, scientifically inspired, clear visual contrast between sunspots and lines. Concentrate activity in the upper right; left third fades to deep navy. Premium quiet deep-space editorial art, photographic physical textures, dramatic but controlled highlights, obsidian and navy shadows, no typography or graphics (except the sparse physical-field lines explicitly called for), no logos, no watermarks, no borders, no interface. Make the main subject legible under a dark CSS scrim and leave dark negative space for a white heading. Approximate aspect ratio 3:2 or wider.
+
+## replay
+
+Create one original high-quality landscape image for the replay detail-page background of a dark solar-weather research dashboard. Earth as seen from orbit, viewed toward a slender sunrise terminator with a dark blue Pacific and quiet cloud systems, partially cropped at the right edge, a few stars, black on the left, upper-right focal point. The scene should evoke looking back at the illumination of Earth at a recorded instant. No spacecraft. Premium quiet deep-space editorial art, photographic physical textures, dramatic but controlled highlights, obsidian and navy shadows, no typography or graphics (except the sparse physical-field lines explicitly called for), no logos, no watermarks, no borders, no interface. Make the main subject legible under a dark CSS scrim and leave dark negative space for a white heading. Approximate aspect ratio 3:2 or wider.
+
+## verification
+
+Create one original high-quality landscape image for the verification detail-page background of a dark solar-weather research dashboard. A wide view of several realistically spaced radio telescope dishes at a quiet terrestrial observatory under a dark starry sky, precision measurement mood, main dish angled toward the sky in the upper-right half, low terrestrial horizon, subdued cobalt and muted copper lighting. Keep the left third dark and uncluttered. Premium quiet deep-space editorial art, photographic physical textures, dramatic but controlled highlights, obsidian and navy shadows, no typography or graphics (except the sparse physical-field lines explicitly called for), no logos, no watermarks, no borders, no interface. Make the main subject legible under a dark CSS scrim and leave dark negative space for a white heading. Approximate aspect ratio 3:2 or wider.
+
+## support
+
+Create one original high-quality landscape image for the support detail-page background of a dark solar-weather research dashboard. Close orbital view of an unbranded geostationary weather satellite with layered gold foil and extended blue-black solar arrays over the Earth limb, crisp structural information, subject on upper right, dark open space at left. Inspired by the inputs and instruments behind solar forecast data, realistic yet illustrative. Premium quiet deep-space editorial art, photographic physical textures, dramatic but controlled highlights, obsidian and navy shadows, no typography or graphics (except the sparse physical-field lines explicitly called for), no logos, no watermarks, no borders, no interface. Make the main subject legible under a dark CSS scrim and leave dark negative space for a white heading. Approximate aspect ratio 3:2 or wider.

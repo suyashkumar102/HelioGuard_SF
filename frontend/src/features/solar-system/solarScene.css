@@ -1,0 +1,169 @@
+
+.solar-scene { position: absolute; inset: 0; }
+.solar-scene [hidden] { display: none; }
+.solar-scene[data-scene-status="fallback"] canvas { visibility: hidden; }
+.solar-fallback {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(circle at 68% 49%, #263d76 0%, #355c9c 1%, #0a1020 1.5%, transparent 2%),
+    radial-gradient(circle at 58% 50%, #ffe2a4 0%, #f59e0b 3%, #c95513 4%, #5b270d 6%, transparent 11%);
+}
+.solar-context, .solar-fallback-note {
+  position: absolute; z-index: 4; left: 50%; transform: translateX(-50%);
+  bottom: 4.65rem; white-space: nowrap; padding: .25rem .45rem;
+  color: #e0dfdb; background: #080d17e6; border-radius: 4px;
+  font: .67rem var(--font-mono);
+}
+.solar-fallback-note { bottom: 2.85rem; }
+.solar-reset {
+  position: absolute; z-index: 5;
+  right: clamp(6rem, 9vw, 8rem); bottom: clamp(1.25rem, 3vw, 2rem);
+}
+#solar-body-picker {
+  width: 7.4rem; color: #f0f0f0; background: #090f1c;
+  border: 1px solid #4b5668; border-radius: 4px; padding: .21rem;
+  font: .68rem var(--font-mono);
+}
+@media (max-width: 768px) {
+  .solar-scene .time-controls { gap: .33rem; left: 1rem; transform: none; }
+  .solar-reset { right: 1rem; bottom: 1.15rem; }
+  .solar-context { bottom: 4rem; }
+  body.drawer-open-mobile .solar-reset { bottom: calc(62vh + .85rem); }
+}
+
+
+/* Keep the headline on a quiet field while retaining the view of the Sun. */
+.hero:has(.solar-scene)::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse 68% 48% at 4% 51%, #080c16 3%, #080c16e8 35%, #080c1685 62%, transparent 100%);
+}
+.hero:has(.solar-scene) .hero-wordmark {
+  font-size: clamp(2.25rem, 5.9vw, 6.3rem);
+  letter-spacing: .22em;
+  text-shadow: 0 2px 24px #02040b99;
+}
+.hero:has(.solar-scene) .hover-au {
+  color: #c9cdd6;
+  letter-spacing: .025em;
+  white-space: normal;
+}
+.hero:has(.solar-scene) .hover-text { max-width: min(15rem, 70vw); }
+@media (max-width: 768px) {
+  .hero:has(.solar-scene)::after {
+    background: linear-gradient(0deg, #080c16 3%, #080c16eb 19%, #080c1680 37%, transparent 64%);
+  }
+  .hero:has(.solar-scene) .hero-wordmark {
+    font-size: clamp(1.7rem, 7vw, 2.6rem);
+    letter-spacing: .17em;
+  }
+}
+
+
+/* Keep the observatory controls low contrast at rest, with distinct focus states. */
+.solar-scene .time-controls {
+  gap: .33rem;
+  min-height: 2.35rem;
+  padding: .24rem .38rem .26rem;
+  background: linear-gradient(165deg,#141d2bd9,#070c16e6);
+  border: 1px solid #99b2d52a;
+  border-radius: 7px;
+  box-shadow: 0 8px 24px #02050b55;
+}
+.solar-scene .time-btn {
+  min-width: 2.2rem;
+  min-height: 1.85rem;
+  padding-inline: .3rem;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: #bbc5d6;
+  letter-spacing: .06em;
+}
+.solar-scene .time-btn.is-active {
+  color: #ffcf86;
+  border-color: #eab76842;
+  background: #d9a65b19;
+}
+.solar-scene .time-btn:hover { color: #ffe1ae; }
+.solar-scene .time-btn:focus-visible,
+#solar-body-picker:focus-visible,
+.hero .scroll-cue:focus-visible {
+  outline: 2px solid #ffd595;
+  outline-offset: 2px;
+}
+#solar-body-picker {
+  margin-inline-start: .28rem;
+  min-height: 1.85rem;
+  border-color: #4e617b88;
+  background: #101827;
+  color: #e4eaf5;
+}
+.solar-scene .solar-context {
+  bottom: 5rem;
+  background: #0d1422a8;
+  color: #c4d0e4;
+  letter-spacing: .025em;
+}
+.solar-scene .solar-context::before {
+  content: "";
+  display: inline-block;
+  width: .31rem;
+  height: .31rem;
+  margin-inline-end: .48rem;
+  vertical-align: .08em;
+  background: #a2afd0;
+  border-radius: 50%;
+}
+.hero .scroll-track {
+  width: 3px;
+  background: linear-gradient(90deg, transparent, #91a8cb70, transparent);
+}
+.hero .scroll-dot { left: 0; width: 3px; height: 3px; }
+.hero .scroll-text { color: #bac7dc; }
+.hero .scroll-cue:hover .scroll-text { color: #ffd595; }
+
+@media (max-width: 768px) {
+  .solar-scene .solar-context { bottom: 4.35rem; }
+  .solar-scene .time-controls { gap: .14rem; padding-inline: .24rem; }
+  .solar-scene .time-btn { min-width: 2rem; padding-inline: .2rem; font-size: .67rem; }
+  #solar-body-picker { width: 6.35rem; margin-inline-start: .17rem; }
+}
+
+
+/* Pin the hero copy to the darker part of the stage, even as planets cross it. */
+.hero:has(.solar-scene) .hero-brand {
+  max-width: min(51vw, 46rem);
+}
+.hero:has(.solar-scene) .hero-wordmark {
+  font-size: clamp(1.85rem, 5.45vw, 5.85rem);
+  letter-spacing: .185em;
+  text-shadow: 0 1px 9px #030508, 0 5px 32px #030508a0;
+}
+.hero:has(.solar-scene) .hero-subtitle { color: #d5dbe5; }
+.hero .hero-top-right {
+  padding: .4rem .55rem;
+  border-top: 1px solid #8498b446;
+  border-right: 1px solid #8498b446;
+  color: #c2cfe2;
+}
+.hero .scroll-cue { border-inline: 1px solid transparent; padding-inline: .28rem; }
+.hero .scroll-cue:hover { border-inline-color: #9cb1cd4a; }
+.solar-scene .planet-hover-label:not([hidden]) .hover-text {
+  padding: .32rem .43rem;
+  border-left: 1px solid #a2b8d78a;
+  background: #060a12df;
+}
+@media (max-width: 768px) {
+  .hero:has(.solar-scene) .hero-brand { max-width: calc(100vw - 3rem); bottom: 6.25rem; }
+  .hero:has(.solar-scene) .hero-wordmark {
+    font-size: clamp(1.65rem, 7.15vw, 2.65rem);
+    letter-spacing: .155em;
+  }
+}
+@media (max-width: 350px) {
+  .solar-scene .time-btn { min-width: 1.7rem; }
+  #solar-body-picker { width: 5.6rem; }
+}
