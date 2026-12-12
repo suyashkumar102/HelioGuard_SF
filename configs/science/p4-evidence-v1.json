@@ -1,0 +1,315 @@
+{
+  "id": "p4-evidence-v1",
+  "scope": "Retrospective development. No promotion or training approval.",
+  "protocol_sha256": "e924e9bd67fb2fbe9e88caa216ffcf28f684fd683a113a01e3954fa618e15a3e",
+  "pins": {
+    "p4-forward-v1/r01/manifest.json": "e0917d1425b0b6d1020b1c67ae62e4bf0fc992608c1fb45c4af501370994456e",
+    "p4-forward-v1/r02/manifest.json": "3ea3d74706bf2b938bd2337835914fefb329188ee3d4c7bc36772c4f6a4525c1",
+    "p4-forward-v1/r01/pooled.json": "8cdf2e2fb78e580920c2e49aeccd3221dc7a1ab0566eef28542c5efb3b74dc18",
+    "p4-transition-v2/r01/manifest.json": "ac965fa0d4ca8cc35961e0059829d91c5066bb6eb62e3b7a4ab1e10c9dc9438c",
+    "p4-transition-v2/r01/thresholds.json": "0836b6afe620bfaf3a5e065002e785f47ea8627ba687db04a42486fab2e9087a",
+    "p4-transition-v2/r01/misses.json": "038582bdd0814da0579f3059637437638759e19830635a96a590844dcbc06451",
+    "p4-briefing-v1/r01/inventory.json": "08dedbe687dd9302a2f1d0e87648f1ee707d40f06c8ad4ce0386cfd4a725cb11",
+    "p4-briefing-v1/r01/candidates.jsonl": "1f754a5ff417fed913a798111020e606570ce891bc0ad3184a6fc38324d9d384"
+  },
+  "forecast_sha256": {
+    "2024-07-01/audit.jsonl": "4fae7c957f2f8745696658e31ad0f9c466157be2dc767947631cab20d146a050",
+    "2024-07-01/decision.jsonl": "8cde986c7509907f3240d8e0e2935e4ef20a44b00c26cfeef08ef7e54a626957",
+    "2024-10-01/audit.jsonl": "79310c95f44c5ffcfd3ca73817bfee14b0dbc327c96cd64d9fb670fc3496d448",
+    "2024-10-01/decision.jsonl": "d97c5b4818cbe737cb321f35350cfdfb1c33a004f6574ed8fac408e81f87251f",
+    "2025-01-01/audit.jsonl": "e37f48780889d1caa7feab941341048232ce32820f37e0bbb354372cd4143db7",
+    "2025-01-01/decision.jsonl": "94ad12e7a3dc8338c5440f0afcf960a3cc762bb865bc63e9bc30d19aa72fffba",
+    "2025-04-01/audit.jsonl": "a0470347a267fd484a188077f1c7c50b124d8b7040f0b4bdd2ee9c6a6f4a7628",
+    "2025-04-01/decision.jsonl": "7cf6f2ee5c0e49fc804f3322c5eab584963a857325e9b63f049cc348a3043793"
+  },
+  "matched_non_timing_files": 43,
+  "folds": [
+    {
+      "quarter": "2024-07-01",
+      "attempts": 2111,
+      "issued": 2043,
+      "matched": 1854,
+      "positive": 1485,
+      "onsets": 266,
+      "selection": "history_logit",
+      "max_reload_error": 0
+    },
+    {
+      "quarter": "2024-10-01",
+      "attempts": 2111,
+      "issued": 2031,
+      "matched": 1864,
+      "positive": 1352,
+      "onsets": 204,
+      "selection": "history_logit",
+      "max_reload_error": 0
+    },
+    {
+      "quarter": "2025-01-01",
+      "attempts": 2063,
+      "issued": 1999,
+      "matched": 1978,
+      "positive": 1020,
+      "onsets": 103,
+      "selection": "history_logit",
+      "max_reload_error": 0
+    },
+    {
+      "quarter": "2025-04-01",
+      "attempts": 2087,
+      "issued": 2055,
+      "matched": 1984,
+      "positive": 775,
+      "onsets": 77,
+      "selection": "full_logit",
+      "max_reload_error": 0
+    }
+  ],
+  "model": "history_logit.sigmoid",
+  "paired_reference": "Brier loss of method minus refit nine-feature sigmoid, weekly UTC groups, 2000 paired draws",
+  "pooled": {
+    "climatology": {
+      "brier_score": 0.2638194,
+      "log_loss": 0.7208872,
+      "average_precision": 0.5543696,
+      "roc_auc": 0.404267,
+      "bss_vs_fit_climatology": 0,
+      "weekly_difference_95": [
+        0.04387215080695761,
+        0.10909807474128658
+      ]
+    },
+    "flux_deciles": {
+      "brier_score": 0.2108617,
+      "log_loss": 0.6123791,
+      "average_precision": 0.7771787,
+      "roc_auc": 0.7289323,
+      "bss_vs_fit_climatology": 0.2007346,
+      "weekly_difference_95": [
+        0.0033346803810305335,
+        0.04182573994976076
+      ]
+    },
+    "full_logit.identity": {
+      "brier_score": 0.1807326,
+      "log_loss": 0.5322482,
+      "average_precision": 0.8644835,
+      "roc_auc": 0.7949783,
+      "bss_vs_fit_climatology": 0.3149382,
+      "weekly_difference_95": [
+        -0.01681742233600836,
+        0.00127343718850209
+      ]
+    },
+    "full_logit.isotonic": {
+      "brier_score": 0.19671,
+      "log_loss": 0.812801,
+      "average_precision": 0.8522964,
+      "roc_auc": 0.7880944,
+      "bss_vs_fit_climatology": 0.2543763,
+      "weekly_difference_95": [
+        -0.003935154413619192,
+        0.02179613702336511
+      ]
+    },
+    "full_logit.sigmoid": {
+      "brier_score": 0.1875755,
+      "log_loss": 0.54929,
+      "average_precision": 0.8505897,
+      "roc_auc": 0.778479,
+      "bss_vs_fit_climatology": 0.2890002,
+      "weekly_difference_95": [
+        -0.002512894567702897,
+        0.0015487772206060123
+      ]
+    },
+    "history_logit.identity": {
+      "brier_score": 0.181364,
+      "log_loss": 0.534073,
+      "average_precision": 0.8618146,
+      "roc_auc": 0.792932,
+      "bss_vs_fit_climatology": 0.3125447,
+      "weekly_difference_95": [
+        -0.01585949882189462,
+        0.0018048899550445626
+      ]
+    },
+    "history_logit.isotonic": {
+      "brier_score": 0.1993887,
+      "log_loss": 0.8310255,
+      "average_precision": 0.8480341,
+      "roc_auc": 0.7829103,
+      "bss_vs_fit_climatology": 0.2442226,
+      "weekly_difference_95": [
+        -0.0018210832106508772,
+        0.025626339651951574
+      ]
+    },
+    "history_logit.sigmoid": {
+      "brier_score": 0.1880273,
+      "log_loss": 0.5499387,
+      "average_precision": 0.8507352,
+      "roc_auc": 0.777991,
+      "bss_vs_fit_climatology": 0.2872878,
+      "weekly_difference_95": [
+        0,
+        0
+      ]
+    },
+    "lightgbm_7.identity": {
+      "brier_score": 0.1880811,
+      "log_loss": 0.5547759,
+      "average_precision": 0.8487484,
+      "roc_auc": 0.7762605,
+      "bss_vs_fit_climatology": 0.2870836,
+      "weekly_difference_95": [
+        -0.01125519618081502,
+        0.01002864981529425
+      ]
+    },
+    "lightgbm_7.isotonic": {
+      "brier_score": 0.2043227,
+      "log_loss": 0.7680951,
+      "average_precision": 0.8226128,
+      "roc_auc": 0.7599497,
+      "bss_vs_fit_climatology": 0.2255203,
+      "weekly_difference_95": [
+        0.004684754982313177,
+        0.029302976568086236
+      ]
+    },
+    "lightgbm_7.sigmoid": {
+      "brier_score": 0.199273,
+      "log_loss": 0.5847058,
+      "average_precision": 0.803862,
+      "roc_auc": 0.7432488,
+      "bss_vs_fit_climatology": 0.2446612,
+      "weekly_difference_95": [
+        0.005125847485328082,
+        0.017331432590105646
+      ]
+    },
+    "released_day_persistence": {
+      "brier_score": 0.2573533,
+      "log_loss": 0.7082772,
+      "average_precision": 0.6116737,
+      "roc_auc": 0.5145775,
+      "bss_vs_fit_climatology": 0.0245095,
+      "weekly_difference_95": [
+        0.04092485194457008,
+        0.09706547306699277
+      ]
+    },
+    "released_rate_27d": {
+      "brier_score": 0.2696469,
+      "log_loss": 0.8285014,
+      "average_precision": 0.6748815,
+      "roc_auc": 0.6013861,
+      "bss_vs_fit_climatology": -0.0220891,
+      "weekly_difference_95": [
+        0.04190507829016006,
+        0.12654600983880077
+      ]
+    },
+    "released_rate_7d": {
+      "brier_score": 0.2775581,
+      "log_loss": 0.824074,
+      "average_precision": 0.6937715,
+      "roc_auc": 0.5797716,
+      "bss_vs_fit_climatology": -0.0520763,
+      "weekly_difference_95": [
+        0.050500325328977226,
+        0.1310454702441697
+      ]
+    },
+    "selection_policy": {
+      "brier_score": 0.182149,
+      "log_loss": 0.5359808,
+      "average_precision": 0.8615859,
+      "roc_auc": 0.7916332,
+      "bss_vs_fit_climatology": 0.3095692,
+      "weekly_difference_95": [
+        -0.015164540721241498,
+        0.002389712010140589
+      ]
+    },
+    "xgboost_3.identity": {
+      "brier_score": 0.1874986,
+      "log_loss": 0.5535776,
+      "average_precision": 0.8505892,
+      "roc_auc": 0.7784003,
+      "bss_vs_fit_climatology": 0.2892919,
+      "weekly_difference_95": [
+        -0.011800221498789983,
+        0.009350598388062722
+      ]
+    },
+    "xgboost_3.isotonic": {
+      "brier_score": 0.2052949,
+      "log_loss": 0.7996858,
+      "average_precision": 0.827445,
+      "roc_auc": 0.7618332,
+      "bss_vs_fit_climatology": 0.2218353,
+      "weekly_difference_95": [
+        0.00402600281026105,
+        0.031154362211649834
+      ]
+    },
+    "xgboost_3.sigmoid": {
+      "brier_score": 0.1988691,
+      "log_loss": 0.5834503,
+      "average_precision": 0.8085446,
+      "roc_auc": 0.7464625,
+      "bss_vs_fit_climatology": 0.246192,
+      "weekly_difference_95": [
+        0.003885908375546236,
+        0.01772674202772745
+      ]
+    },
+    "xrs_persistence": {
+      "brier_score": 0.2273518,
+      "log_loss": 0.6480681,
+      "average_precision": 0.6819159,
+      "roc_auc": 0.6237077,
+      "bss_vs_fit_climatology": 0.1382292,
+      "weekly_difference_95": [
+        0.01808479286956132,
+        0.059423780330426765
+      ]
+    }
+  },
+  "transition_primary": {
+    "change": {
+      "false": 1,
+      "hits": 0,
+      "misses": 5,
+      "unknown": 0
+    },
+    "conditional_logit": {
+      "false": 1,
+      "hits": 0,
+      "misses": 5,
+      "unknown": 0
+    },
+    "hazard": {
+      "false": 1,
+      "hits": 0,
+      "misses": 5,
+      "unknown": 0
+    },
+    "history_logit.sigmoid": {
+      "false": 0,
+      "hits": 0,
+      "misses": 5,
+      "unknown": 0
+    },
+    "xrs_persistence": {
+      "false": 1,
+      "hits": 0,
+      "misses": 5,
+      "unknown": 0
+    }
+  },
+  "holdout": "4344 calendar IDs only",
+  "briefing": "8128 candidates, zero reviewed training rows"
+}

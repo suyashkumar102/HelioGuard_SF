@@ -1,0 +1,10 @@
+{
+  "dataset_id": "noaa-2025-verification-only-v1",
+  "role": "verification_only",
+  "start_at_utc": "2025-08-01T00:00:00Z",
+  "stop_at_utc": "2026-01-01T00:00:00Z",
+  "xrs_version": "2-2-2",
+  "catalog_version": "1-0-1",
+  "tolerance_minutes": 2,
+  "frozen_predictions_sha256": "2194d6a800f08a596838d1ca1d56b8980dded6d521cc2751ed2863ff3088cd63"
+}

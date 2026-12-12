@@ -1,0 +1,35 @@
+{
+  "captures": [
+    {
+      "bytes": 626822,
+      "file": "sci_xrsf-l2-flrpt_geo_y2025_v1-0-1.csv",
+      "kind": "catalog",
+      "last_modified_at_utc": "2026-11-24T18:31:11+00:00",
+      "received_at_utc": "2026-12-11T03:51:59.159445+00:00",
+      "sha256": "055903293d624c73fd26f3f078f3fb2691b9612fb8bb08117ae3bda20ca770ac",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/multi/l2/data/xrsf-l2-flrpt_science/csv/sci_xrsf-l2-flrpt_geo_y2025_v1-0-1.csv"
+    },
+    {
+      "bytes": 33241615,
+      "file": "sci_xrsf-l2-avg1m_g18_y2025_v2-2-2.nc",
+      "kind": "verification_xrs",
+      "last_modified_at_utc": "2026-11-23T18:52:57+00:00",
+      "received_at_utc": "2026-12-11T03:52:46.688723+00:00",
+      "satellite": 18,
+      "sha256": "de716a81aa3fb59909a9b3a2029f0b73f958ac591bb044150b61ab1033e8711d",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes18/l2/data/xrsf-l2-avg1m_science/sci_xrsf-l2-avg1m_g18_y2025_v2-2-2.nc"
+    },
+    {
+      "bytes": 30955500,
+      "file": "sci_xrsf-l2-avg1m_g19_y2025_v2-2-2.nc",
+      "kind": "verification_xrs",
+      "last_modified_at_utc": "2026-11-23T18:52:57+00:00",
+      "received_at_utc": "2026-12-11T03:52:44.191818+00:00",
+      "satellite": 19,
+      "sha256": "33b7cb6ac1ba742af7bcf82367b6304d6409c62c4861c2f6999ba92c0ce32248",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes19/l2/data/xrsf-l2-avg1m_science/sci_xrsf-l2-avg1m_g19_y2025_v2-2-2.nc"
+    }
+  ],
+  "config_sha256": "9f77025030a8cb60a9103fec794a78d4811bdc1dccaa53195aa878402749f27d",
+  "dataset_id": "noaa-2025-verification-only-v1"
+}

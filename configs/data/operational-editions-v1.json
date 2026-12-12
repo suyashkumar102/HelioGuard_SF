@@ -1,0 +1,10 @@
+{
+  "dataset_id": "goes18-swpc-editions-2022-25-v1",
+  "role": "retrospective_development",
+  "start_at_utc": "2022-08-01T00:00:00Z",
+  "stop_at_utc": "2026-01-01T00:00:00Z",
+  "satellite": 18,
+  "xrs_version": "2-2-2",
+  "xrs_layout": "operational_yearly",
+  "history_days": 32
+}

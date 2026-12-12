@@ -1,0 +1,36 @@
+{
+  "schema_version": "0",
+  "feature_schema_id": "goes-xrs-b-development-v0",
+  "policy": {
+    "quality_policy_id": "goes18-pilot-quality-v0",
+    "approved_sources": [
+      ["noaa-swpc-goes-xrs-json", "GOES-18"],
+      ["noaa-ncei-goes-r-xrsf-l2-avg1m-science", "GOES-18"]
+    ],
+    "quality_window_minutes": 15,
+    "minimum_coverage": 0.6,
+    "normal_coverage": 0.8,
+    "normal_gap_minutes": 5,
+    "maximum_age_minutes": 8,
+    "window_gap_fraction": 0.3
+  },
+  "quiet_lookback_hours": 24,
+  "features": [
+    {"name": "xrs_b_last_log10", "statistic": "last_log10", "unit": "log10(W/m2)"},
+    {"name": "xrs_b_age_min", "statistic": "age_minutes", "unit": "min"},
+    {"name": "xrs_b_median_15m", "statistic": "median_log10", "window_minutes": 15, "unit": "log10(W/m2)"},
+    {"name": "xrs_b_median_60m", "statistic": "median_log10", "window_minutes": 60, "unit": "log10(W/m2)"},
+    {"name": "xrs_b_median_360m", "statistic": "median_log10", "window_minutes": 360, "unit": "log10(W/m2)"},
+    {"name": "xrs_b_p10_1440m", "statistic": "p10_log10", "window_minutes": 1440, "unit": "log10(W/m2)"},
+    {"name": "xrs_b_p10_4320m", "statistic": "p10_log10", "window_minutes": 4320, "unit": "log10(W/m2)"},
+    {"name": "xrs_b_max_60m", "statistic": "max_log10", "window_minutes": 60, "unit": "log10(W/m2)"},
+    {"name": "xrs_b_spread_360m", "statistic": "spread_log10", "window_minutes": 360, "unit": "dex"},
+    {"name": "xrs_b_slope_15m", "statistic": "slope_dex_per_minute", "window_minutes": 15, "unit": "dex/min"},
+    {"name": "xrs_b_slope_60m", "statistic": "slope_dex_per_minute", "window_minutes": 60, "unit": "dex/min"},
+    {"name": "xrs_b_contrast_60m_1440m", "statistic": "background_contrast_log10", "window_minutes": 60, "background_minutes": 1440, "unit": "dex"},
+    {"name": "xrs_b_coverage_15m", "statistic": "coverage_b", "window_minutes": 15, "unit": "fraction"},
+    {"name": "xrs_b_gap_15m", "statistic": "gap_b_minutes", "window_minutes": 15, "unit": "min"},
+    {"name": "xrs_b_coverage_4320m", "statistic": "coverage_b", "window_minutes": 4320, "unit": "fraction"},
+    {"name": "xrs_b_gap_4320m", "statistic": "gap_b_minutes", "window_minutes": 4320, "unit": "min"}
+  ]
+}

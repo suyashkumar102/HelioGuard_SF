@@ -1,0 +1,986 @@
+{
+  "captures": [
+    {
+      "bytes": 7345,
+      "date": "2024-03-25",
+      "file": "20240325events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-03-28T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:36.144480+00:00",
+      "sha256": "9aa9303077c2b87e02d049a8071a7cde29190b3dc819ac0ed2f7fac602e1ea92",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/03/20240325events.txt"
+    },
+    {
+      "bytes": 5882,
+      "date": "2024-03-26",
+      "file": "20240326events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-03-29T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:36.144480+00:00",
+      "sha256": "6fea7f796f6b204bf50157182a510ad14f32104c18028b12400d81149a2601ad",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/03/20240326events.txt"
+    },
+    {
+      "bytes": 5809,
+      "date": "2024-03-27",
+      "file": "20240327events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-03-30T03:57:07+00:00",
+      "received_at_utc": "2026-12-10T18:00:36.144480+00:00",
+      "sha256": "a2f6535ce803bb257b0e825b5c7def8ff6a7f1d474c1e57680ba36b4dbb04df1",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/03/20240327events.txt"
+    },
+    {
+      "bytes": 5145,
+      "date": "2024-03-28",
+      "file": "20240328events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-03-31T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:36.144480+00:00",
+      "sha256": "29fae350778293b3b0963e656036f2b6351a8d85978de79779764a71c662ef2b",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/03/20240328events.txt"
+    },
+    {
+      "bytes": 4912,
+      "date": "2024-03-29",
+      "file": "20240329events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-01T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:36.158891+00:00",
+      "sha256": "594f2dded3a96f9f8690e3e4ffe2f997a23500d2df5d57a8a132b28e165e4385",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/03/20240329events.txt"
+    },
+    {
+      "bytes": 3521,
+      "date": "2024-03-30",
+      "file": "20240330events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-02T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:36.142465+00:00",
+      "sha256": "8898f18cda7e6a5c7b77c328d91e96f8244375629e881d14b1895f5bea40b096",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/03/20240330events.txt"
+    },
+    {
+      "bytes": 1235,
+      "date": "2024-03-31",
+      "file": "20240331events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-03T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:37.099131+00:00",
+      "sha256": "c1c6f2f01bbad44e7e394810b80e05780eed8213d5f3dbcb9ed40777de2e67d1",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/03/20240331events.txt"
+    },
+    {
+      "bytes": 1480,
+      "date": "2024-04-01",
+      "file": "20240401events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-04T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:37.105243+00:00",
+      "sha256": "580a16b50809cc0fff04cf7a3731f9bb2dca0b2b3e8819a34cd9995f6e9ae5c6",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240401events.txt"
+    },
+    {
+      "bytes": 743,
+      "date": "2024-04-02",
+      "file": "20240402events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-05T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:37.099131+00:00",
+      "sha256": "3573ef0f8c3da8bc6592f396251026179b1ca817ea6bbafa5ef9272e59778a51",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240402events.txt"
+    },
+    {
+      "bytes": 743,
+      "date": "2024-04-03",
+      "file": "20240403events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-06T03:57:07+00:00",
+      "received_at_utc": "2026-12-10T18:00:37.115584+00:00",
+      "sha256": "daf1ddf639429cb692fea8df872184885c1bd79702bbcd1617afce66a683b58e",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240403events.txt"
+    },
+    {
+      "bytes": 988,
+      "date": "2024-04-04",
+      "file": "20240404events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-07T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:37.115584+00:00",
+      "sha256": "1dc2bef9b47c7087ee9eb353b9e08ba4011e143c862c4312f5a14c233917801d",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240404events.txt"
+    },
+    {
+      "bytes": 1235,
+      "date": "2024-04-05",
+      "file": "20240405events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-08T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:37.140008+00:00",
+      "sha256": "08d9f30f93a53b2e637bef4e8509c98473ad6f55ee725b50b289ddc6ebc18e4d",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240405events.txt"
+    },
+    {
+      "bytes": 743,
+      "date": "2024-04-06",
+      "file": "20240406events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-09T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:38.027097+00:00",
+      "sha256": "f81aef614b81b5840e02ed0b9072e1726da3b09decd5bf4fdd1cf4a5c54db277",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240406events.txt"
+    },
+    {
+      "bytes": 1069,
+      "date": "2024-04-07",
+      "file": "20240407events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-10T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:38.031122+00:00",
+      "sha256": "df0806603840fec9752cbc34d307058d646329100db57d7458269a5b4c7bb6bd",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240407events.txt"
+    },
+    {
+      "bytes": 907,
+      "date": "2024-04-08",
+      "file": "20240408events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-11T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:38.031122+00:00",
+      "sha256": "f95184bb2b6c2f1f6016176958074e9e28a13b2007377ab9dc59cdf4ff5360ba",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240408events.txt"
+    },
+    {
+      "bytes": 1399,
+      "date": "2024-04-09",
+      "file": "20240409events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-12T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:38.031122+00:00",
+      "sha256": "1734d96bbfe54cbc6eb3271f1ae9153cb516da7f08b328fff967f4ee19722d43",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240409events.txt"
+    },
+    {
+      "bytes": 2379,
+      "date": "2024-04-10",
+      "file": "20240410events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-13T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:38.044491+00:00",
+      "sha256": "1158adf3bb81b74176765b00026a03747e672180617e91dd2eff086c43aa9893",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240410events.txt"
+    },
+    {
+      "bytes": 4656,
+      "date": "2024-04-11",
+      "file": "20240411events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-14T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:38.029109+00:00",
+      "sha256": "74534e6d2e0f4480d69223c3f8b25c4b88eaac3c82779d9e3da311b5ab19316a",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240411events.txt"
+    },
+    {
+      "bytes": 3761,
+      "date": "2024-04-12",
+      "file": "20240412events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-15T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:39.332884+00:00",
+      "sha256": "6db78072d28d1e4eb489cc85d72d89d3484969938aa134adfab00a4fe9d12009",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240412events.txt"
+    },
+    {
+      "bytes": 3765,
+      "date": "2024-04-13",
+      "file": "20240413events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-16T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:39.336708+00:00",
+      "sha256": "f9aac95f5c8efe3ceed323a7b3f96fa98c04de55c855b7282d5eebe6dbbd4f3d",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240413events.txt"
+    },
+    {
+      "bytes": 4665,
+      "date": "2024-04-14",
+      "file": "20240414events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-17T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:39.340974+00:00",
+      "sha256": "4c304076e06c80d3765cc5fea55b3096dd38b5b17051774f87e50adea3f7f7c7",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240414events.txt"
+    },
+    {
+      "bytes": 6532,
+      "date": "2024-04-15",
+      "file": "20240415events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-18T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:39.340974+00:00",
+      "sha256": "97526c5959b9ee3bc5c3a82eff69737564238d03d55ee251547b7b688303f96e",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240415events.txt"
+    },
+    {
+      "bytes": 2052,
+      "date": "2024-04-16",
+      "file": "20240416events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-19T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:39.340974+00:00",
+      "sha256": "3538bbde65c25768d9cbfcc4f29244a17ef4b7021d16c371dbd08b4cdd84a514",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240416events.txt"
+    },
+    {
+      "bytes": 4910,
+      "date": "2024-04-17",
+      "file": "20240417events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-20T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:39.324622+00:00",
+      "sha256": "f1ccaa251f97d07bdc8c4b9710078cdb090ec89ea418219770e44cd8bb4f3a67",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240417events.txt"
+    },
+    {
+      "bytes": 4504,
+      "date": "2024-04-18",
+      "file": "20240418events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-21T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:40.534181+00:00",
+      "sha256": "0a197bd5a4c7a16253d7b9babf8f334da5ce743a9ff74bbc98e4293fddb25e4c",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240418events.txt"
+    },
+    {
+      "bytes": 5724,
+      "date": "2024-04-19",
+      "file": "20240419events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-22T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:40.534181+00:00",
+      "sha256": "dfcc4e6a769072d675cbc9325acee1aafb627d63cd1a07e4189dcbd2a5f532f9",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240419events.txt"
+    },
+    {
+      "bytes": 4418,
+      "date": "2024-04-20",
+      "file": "20240420events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-23T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:40.534181+00:00",
+      "sha256": "9431c258c8b1349de89a38890f783b5a3d57095a8259f090f4b97c7188c365f2",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240420events.txt"
+    },
+    {
+      "bytes": 5550,
+      "date": "2024-04-21",
+      "file": "20240421events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-24T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:40.534181+00:00",
+      "sha256": "43df2a9296d19a5ffa0ad64ab25ac3a0848f70f47a76e9954aadac23a9adf6b0",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240421events.txt"
+    },
+    {
+      "bytes": 6209,
+      "date": "2024-04-22",
+      "file": "20240422events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-25T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:40.534181+00:00",
+      "sha256": "37b13daa59189aaa80eb9414c2bc4b4b13e0e4729b8d88aba86a74694363ac11",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240422events.txt"
+    },
+    {
+      "bytes": 6622,
+      "date": "2024-04-23",
+      "file": "20240423events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-26T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:40.534181+00:00",
+      "sha256": "60dfb54394f255d3b03c07dbf5b0953fdc69f4ef1d576c3c090f26da80f6b417",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240423events.txt"
+    },
+    {
+      "bytes": 4747,
+      "date": "2024-04-24",
+      "file": "20240424events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-27T03:57:07+00:00",
+      "received_at_utc": "2026-12-10T18:00:41.391879+00:00",
+      "sha256": "0f2a44449146512a82ff1fb33a86876753b4c45d7a67e54e4712f41ab63e8dd4",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240424events.txt"
+    },
+    {
+      "bytes": 4500,
+      "date": "2024-04-25",
+      "file": "20240425events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-28T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:41.388412+00:00",
+      "sha256": "c23bbd239c8bbca8ae28c501195525f037eb6e2410c23a24601712ab23028eb9",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240425events.txt"
+    },
+    {
+      "bytes": 2788,
+      "date": "2024-04-26",
+      "file": "20240426events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-29T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:41.390603+00:00",
+      "sha256": "c19c68049c3c482c14314bff806785c8c8e9582075b5c5638b1a322a319f72a1",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240426events.txt"
+    },
+    {
+      "bytes": 3192,
+      "date": "2024-04-27",
+      "file": "20240427events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-04-30T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:41.381856+00:00",
+      "sha256": "0175e79285ac3b08a9eead77bb3165792345470099a7fa97be685f49a857ced9",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240427events.txt"
+    },
+    {
+      "bytes": 2867,
+      "date": "2024-04-28",
+      "file": "20240428events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-01T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:41.391879+00:00",
+      "sha256": "72c16ff7c3a19e3c4704b140fb5de7c58545262b7ec03d098384a020ee1b8ceb",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240428events.txt"
+    },
+    {
+      "bytes": 4503,
+      "date": "2024-04-29",
+      "file": "20240429events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-02T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:41.355556+00:00",
+      "sha256": "aebabb28dd97b05a38c0fd9f19b909356ba02d0ce2f80dbb2027f5b54aacc1f7",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240429events.txt"
+    },
+    {
+      "bytes": 3354,
+      "date": "2024-04-30",
+      "file": "20240430events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-03T03:57:07+00:00",
+      "received_at_utc": "2026-12-10T18:00:42.164613+00:00",
+      "sha256": "be07eb0cfcfa8137ee0a524c771b95e03130a541c13d3038ce76b63e82f338ec",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/04/20240430events.txt"
+    },
+    {
+      "bytes": 3920,
+      "date": "2024-05-01",
+      "file": "20240501events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-04T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:42.290354+00:00",
+      "sha256": "ff7631ba05d223124e6627d6b55aaad5e6880eb0b8a7c4b2afeef5f9b53afd83",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240501events.txt"
+    },
+    {
+      "bytes": 5638,
+      "date": "2024-05-02",
+      "file": "20240502events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-05T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:42.279628+00:00",
+      "sha256": "78ec0640fb21dbafa50a7f05b3d5e974a97598430817b71eb56b29efb8c1f45a",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240502events.txt"
+    },
+    {
+      "bytes": 9221,
+      "date": "2024-05-03",
+      "file": "20240503events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-06T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:42.279628+00:00",
+      "sha256": "836fb9e04ee31abb86cc87d97e3b8478e2b0ec81c4ab68894151cb54a28a96ea",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240503events.txt"
+    },
+    {
+      "bytes": 8080,
+      "date": "2024-05-04",
+      "file": "20240504events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-07T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:42.263566+00:00",
+      "sha256": "ac155440b52316f397fa0fb1e893baf391971395238a8185c32fd0b737bc670f",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240504events.txt"
+    },
+    {
+      "bytes": 11008,
+      "date": "2024-05-05",
+      "file": "20240505events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-08T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:42.550026+00:00",
+      "sha256": "ca0e54e222bc377f13d1d632b4d87b23507a28c18e144bb7c50a62c777142a80",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240505events.txt"
+    },
+    {
+      "bytes": 5800,
+      "date": "2024-05-06",
+      "file": "20240506events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-09T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:42.979771+00:00",
+      "sha256": "c65422c81358242325b6d32fe38f61cf33ec2bd52878f6b9ab5e09baf5d30f9f",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240506events.txt"
+    },
+    {
+      "bytes": 8006,
+      "date": "2024-05-07",
+      "file": "20240507events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-10T03:57:07+00:00",
+      "received_at_utc": "2026-12-10T18:00:43.125423+00:00",
+      "sha256": "266f51fa70da6d56eb4d0f2b9c6b494d1e4d1be4b7a32d9647393f8b8c1f5136",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240507events.txt"
+    },
+    {
+      "bytes": 9130,
+      "date": "2024-05-08",
+      "file": "20240508events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-11T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:44.184372+00:00",
+      "sha256": "8f35f8773e9a996aede67dcb397b9a4a79bf253bdcf60eff9e5866f4d6e55d04",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240508events.txt"
+    },
+    {
+      "bytes": 10190,
+      "date": "2024-05-09",
+      "file": "20240509events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-12T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:43.133442+00:00",
+      "sha256": "a8ac4a850dff97cebf3ded0d09ce259af79198f14873929215549c7aef1fb496",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240509events.txt"
+    },
+    {
+      "bytes": 8739,
+      "date": "2024-05-10",
+      "file": "20240510events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-13T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:44.184372+00:00",
+      "sha256": "a594390724cb9ceb9fe2c153f2f1a8c7c5b44efb96cff14e1af42e19cd6c07ed",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240510events.txt"
+    },
+    {
+      "bytes": 7587,
+      "date": "2024-05-11",
+      "file": "20240511events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-14T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:43.373835+00:00",
+      "sha256": "afb11d54948f3573e9b0cd2c015aba99e483c35c711f140aa671d73e6a190fdc",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240511events.txt"
+    },
+    {
+      "bytes": 7186,
+      "date": "2024-05-12",
+      "file": "20240512events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-15T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:43.841416+00:00",
+      "sha256": "41e5ab9db5bae4a85d8e77bd33cfbcec8595ca8dfda60e8ccc576b0e0f85012c",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240512events.txt"
+    },
+    {
+      "bytes": 5552,
+      "date": "2024-05-13",
+      "file": "20240513events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-16T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:43.989844+00:00",
+      "sha256": "179967545b8471c5ce293caf81d6a6736b5f8dd29a99a005b4fa8ca4ac6b22c3",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240513events.txt"
+    },
+    {
+      "bytes": 6604,
+      "date": "2024-05-14",
+      "file": "20240514events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-17T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:44.009412+00:00",
+      "sha256": "bd03f0004ce5213860849164bd49e0c7a14e0994a1239d6699ade1ab8c2c3b98",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240514events.txt"
+    },
+    {
+      "bytes": 5221,
+      "date": "2024-05-15",
+      "file": "20240515events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-18T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:44.184372+00:00",
+      "sha256": "1162403b10f9b49425c0a347714c0518ab3dd5483ec793dfcd941cdaa16ff12e",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240515events.txt"
+    },
+    {
+      "bytes": 2458,
+      "date": "2024-05-16",
+      "file": "20240516events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-19T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:44.662364+00:00",
+      "sha256": "816a5cbaadbca1bb47e700a1067778b0681823b57ff2c332c185a84a3d64f252",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240516events.txt"
+    },
+    {
+      "bytes": 5236,
+      "date": "2024-05-17",
+      "file": "20240517events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-20T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:44.819446+00:00",
+      "sha256": "d1a9621fa4e20d4b79363b0a1da94df58f7c87be6020bbd3d9088735c8b9ecd6",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240517events.txt"
+    },
+    {
+      "bytes": 3603,
+      "date": "2024-05-18",
+      "file": "20240518events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-21T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:44.854676+00:00",
+      "sha256": "0bbb68d97df09dc117ebcdd155e47ca15412a7466e5035ab05089e225c5146bb",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240518events.txt"
+    },
+    {
+      "bytes": 6449,
+      "date": "2024-05-19",
+      "file": "20240519events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-22T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:45.267619+00:00",
+      "sha256": "55ed29acdf22b2f08c285e772c8b26a8c85671493c85dd6809c843f79d9ae58f",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240519events.txt"
+    },
+    {
+      "bytes": 3359,
+      "date": "2024-05-20",
+      "file": "20240520events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-23T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:45.000668+00:00",
+      "sha256": "fec24dd52658dee24fe83f9011b174ad5671f1eb8d8c05ac030ff78983f88532",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240520events.txt"
+    },
+    {
+      "bytes": 5240,
+      "date": "2024-05-21",
+      "file": "20240521events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-24T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:44.987612+00:00",
+      "sha256": "f12404d3740f548063fd30ad9a62f0410494a58666d14f8b27082e30512e4e2f",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240521events.txt"
+    },
+    {
+      "bytes": 4501,
+      "date": "2024-05-22",
+      "file": "20240522events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-25T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:45.505962+00:00",
+      "sha256": "f77468aef830e316429f5a302b4c06a748911451f90543c9f27f246a1254323e",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240522events.txt"
+    },
+    {
+      "bytes": 5480,
+      "date": "2024-05-23",
+      "file": "20240523events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-26T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:45.702196+00:00",
+      "sha256": "93ffb93b734a00c9078340d08c7276780d5f9949b83f18bca561b8ba74674a91",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240523events.txt"
+    },
+    {
+      "bytes": 3358,
+      "date": "2024-05-24",
+      "file": "20240524events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-27T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:45.713332+00:00",
+      "sha256": "f94334942e62141a2e960849cce1068c2546e6b3c43dcaa7dcb8ef0a7bc77ad0",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240524events.txt"
+    },
+    {
+      "bytes": 1725,
+      "date": "2024-05-25",
+      "file": "20240525events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-28T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:45.830366+00:00",
+      "sha256": "103a0b8d561864ada8530c986c31e4b6f40c635bf53372b0567e9fbb5c88b42f",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240525events.txt"
+    },
+    {
+      "bytes": 2541,
+      "date": "2024-05-26",
+      "file": "20240526events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-29T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:45.823299+00:00",
+      "sha256": "4f0f6c00243e91c516bc7285db95b63ae9a505ae13bcc7b1b893761cabded93f",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240526events.txt"
+    },
+    {
+      "bytes": 4575,
+      "date": "2024-05-27",
+      "file": "20240527events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-30T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:46.116901+00:00",
+      "sha256": "4d44869433125435b932cf28cb7a07a8f9603be222486eb61105dbf167ad82a3",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240527events.txt"
+    },
+    {
+      "bytes": 3610,
+      "date": "2024-05-28",
+      "file": "20240528events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-05-31T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:46.299464+00:00",
+      "sha256": "680a67ac1877a42d80af7f4460e7a89d5b064870681100e6c33dceaead87d421",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240528events.txt"
+    },
+    {
+      "bytes": 5234,
+      "date": "2024-05-29",
+      "file": "20240529events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-01T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:46.524675+00:00",
+      "sha256": "f90e6263d7f3f8827f94604284c9857dcc44b779544722d1e36d716e8bac94cd",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240529events.txt"
+    },
+    {
+      "bytes": 1480,
+      "date": "2024-05-30",
+      "file": "20240530events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-02T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:46.539262+00:00",
+      "sha256": "f7b1c6a461dc5fe5275a9dd62c5581bf7df9c0dc96301647dfd4dba2b6263daf",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240530events.txt"
+    },
+    {
+      "bytes": 3519,
+      "date": "2024-05-31",
+      "file": "20240531events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-03T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:46.652213+00:00",
+      "sha256": "d5f6fb6eb16352cbfc01f83f144416a553f9486c026a64dba1da235a87925828",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/05/20240531events.txt"
+    },
+    {
+      "bytes": 4578,
+      "date": "2024-06-01",
+      "file": "20240601events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-04T03:57:04+00:00",
+      "received_at_utc": "2026-12-10T18:00:46.684954+00:00",
+      "sha256": "136f7955cf8d801664666dec2abe0cea42899e74d887383a49dc99ab2bd073b5",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240601events.txt"
+    },
+    {
+      "bytes": 4419,
+      "date": "2024-06-02",
+      "file": "20240602events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-05T03:57:04+00:00",
+      "received_at_utc": "2026-12-10T18:00:46.973601+00:00",
+      "sha256": "07f431c45e4d3789169827732f2bf1df5973471df63ca59fbbc05e12c0856cc3",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240602events.txt"
+    },
+    {
+      "bytes": 4337,
+      "date": "2024-06-03",
+      "file": "20240603events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-06T03:57:04+00:00",
+      "received_at_utc": "2026-12-10T18:00:47.161510+00:00",
+      "sha256": "f91434e4ddfb384a5994ae483850a6c03c1c69ea570e13d012ee407902d31a7a",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240603events.txt"
+    },
+    {
+      "bytes": 4338,
+      "date": "2024-06-04",
+      "file": "20240604events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-07T03:57:04+00:00",
+      "received_at_utc": "2026-12-10T18:00:47.347264+00:00",
+      "sha256": "d9665bacf7454a38c4eff6212a4c238fb1a9c099993424a8f7e4e1b45709ca24",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240604events.txt"
+    },
+    {
+      "bytes": 2624,
+      "date": "2024-06-05",
+      "file": "20240605events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-08T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:47.405517+00:00",
+      "sha256": "6f838fb7e72883a1199347f8378de7ba36a7423fbe0d5484abe569f253b32fbe",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240605events.txt"
+    },
+    {
+      "bytes": 3355,
+      "date": "2024-06-06",
+      "file": "20240606events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-09T03:57:04+00:00",
+      "received_at_utc": "2026-12-10T18:00:47.522696+00:00",
+      "sha256": "0454cc3e4d5564857dfe3cb88801b2a105601abe2f3a73c0b7d16215c2999c4c",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240606events.txt"
+    },
+    {
+      "bytes": 3600,
+      "date": "2024-06-07",
+      "file": "20240607events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-10T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:47.515691+00:00",
+      "sha256": "b49c5406fc6202af1795853dd17059328734bc7a35734a9593c80d5e1913d70a",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240607events.txt"
+    },
+    {
+      "bytes": 5551,
+      "date": "2024-06-08",
+      "file": "20240608events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-11T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:47.846688+00:00",
+      "sha256": "f05524362b6d4031ef0fcc096045a41ca1505d72e5a9a138d4591846c34935cd",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240608events.txt"
+    },
+    {
+      "bytes": 2209,
+      "date": "2024-06-09",
+      "file": "20240609events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-12T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:48.009292+00:00",
+      "sha256": "204e50aa6a50051d4b7edd19b0ea3440f2655fe877acbda0ed8736098bdc5b9e",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240609events.txt"
+    },
+    {
+      "bytes": 3356,
+      "date": "2024-06-10",
+      "file": "20240610events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-13T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:48.187548+00:00",
+      "sha256": "635f86fcfe1ae7e7b9a01c7192ffd305e1940ccf6bf22febfb2f44b1419eee3c",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240610events.txt"
+    },
+    {
+      "bytes": 1969,
+      "date": "2024-06-11",
+      "file": "20240611events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-14T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:48.250208+00:00",
+      "sha256": "d54dd6e89a54fce648a859b00dea11a6d448f34f2c9d61e3094da30eb17ba8d2",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240611events.txt"
+    },
+    {
+      "bytes": 2702,
+      "date": "2024-06-12",
+      "file": "20240612events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-15T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:48.318145+00:00",
+      "sha256": "6f53edd004aef6c68a079607d5c6dde16db38e21fbbbfc1316d142e14f2f44eb",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240612events.txt"
+    },
+    {
+      "bytes": 2705,
+      "date": "2024-06-13",
+      "file": "20240613events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-16T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:48.350675+00:00",
+      "sha256": "3a90e5b4b69cdb8a948ada134a30706b31a76926c7def8f8a3a20204b99f2747",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240613events.txt"
+    },
+    {
+      "bytes": 4668,
+      "date": "2024-06-14",
+      "file": "20240614events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-17T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:48.696276+00:00",
+      "sha256": "c72016a486314b4593c37cd770095eb38dc94f81e2f21edb09e18fdb38f1deca",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240614events.txt"
+    },
+    {
+      "bytes": 6709,
+      "date": "2024-06-15",
+      "file": "20240615events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-18T03:57:04+00:00",
+      "received_at_utc": "2026-12-10T18:00:48.845478+00:00",
+      "sha256": "3dd386a6a1ab2f1dfed04c2b572a6b3c5fee76b21b59ad22786791592b5fd383",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240615events.txt"
+    },
+    {
+      "bytes": 5482,
+      "date": "2024-06-16",
+      "file": "20240616events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-19T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:49.020993+00:00",
+      "sha256": "afe03f1432b72dda71a9036da64375806f1281fc4624afb21c2469251b2a27e2",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240616events.txt"
+    },
+    {
+      "bytes": 5643,
+      "date": "2024-06-17",
+      "file": "20240617events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-20T03:57:04+00:00",
+      "received_at_utc": "2026-12-10T18:00:49.039828+00:00",
+      "sha256": "b3f3f16994a82db5c83aadce88e21606fcbc590631cf562d5e32dd97db98431d",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240617events.txt"
+    },
+    {
+      "bytes": 4260,
+      "date": "2024-06-18",
+      "file": "20240618events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-21T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:49.169217+00:00",
+      "sha256": "553a75ed50ca3444818b58aee7daa4c55b72bc7e6b789f6f33409be23dbec9f1",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240618events.txt"
+    },
+    {
+      "bytes": 4835,
+      "date": "2024-06-19",
+      "file": "20240619events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-22T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:49.157159+00:00",
+      "sha256": "12313f33f02ead9710b3e2e896757303b895b5bc47c6d625557530f9f6ab5437",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240619events.txt"
+    },
+    {
+      "bytes": 3930,
+      "date": "2024-06-20",
+      "file": "20240620events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-23T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:49.512447+00:00",
+      "sha256": "59f24b565101aefb9a8bb612024fc49d03542d9c1d7c03aefacb69093185fd2d",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240620events.txt"
+    },
+    {
+      "bytes": 4912,
+      "date": "2024-06-21",
+      "file": "20240621events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-24T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:49.655326+00:00",
+      "sha256": "54b87f9d39eb5008f3e163045f4ac22ff832b4c95337378a62208b2da6a36e18",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240621events.txt"
+    },
+    {
+      "bytes": 4746,
+      "date": "2024-06-22",
+      "file": "20240622events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-25T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:49.888750+00:00",
+      "sha256": "f985db06c754368828d25a9a8af30252cd97407e76c5b0ec75384cd011993a78",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240622events.txt"
+    },
+    {
+      "bytes": 4746,
+      "date": "2024-06-23",
+      "file": "20240623events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-26T03:57:06+00:00",
+      "received_at_utc": "2026-12-10T18:00:49.883952+00:00",
+      "sha256": "f3ae373f6561de4a8e4636f2b74d8df915bd7f327665088f80b6ffa8824cedc0",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240623events.txt"
+    },
+    {
+      "bytes": 4339,
+      "date": "2024-06-24",
+      "file": "20240624events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-27T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:50.015574+00:00",
+      "sha256": "512bdfb7e0b0155abd0ccc7ec87ab8fb697d165094d8f1ecac8832ceb832807c",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240624events.txt"
+    },
+    {
+      "bytes": 3195,
+      "date": "2024-06-25",
+      "file": "20240625events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-28T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:49.978836+00:00",
+      "sha256": "07d5091a90e352d402edaa2ac23591671b7179184bafa29ee76edb39284069d7",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240625events.txt"
+    },
+    {
+      "bytes": 2951,
+      "date": "2024-06-26",
+      "file": "20240626events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-29T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:50.399316+00:00",
+      "sha256": "af248a60bd70bd8b9d1dea46c184f282eb98f227bd8b8532416c3e2c180c58fe",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240626events.txt"
+    },
+    {
+      "bytes": 4498,
+      "date": "2024-06-27",
+      "file": "20240627events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-06-30T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:50.606023+00:00",
+      "sha256": "f7cfd5ef7928460a36cc14ad1b94726bed66f51e66df37d4c2eb744c1f676990",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240627events.txt"
+    },
+    {
+      "bytes": 3116,
+      "date": "2024-06-28",
+      "file": "20240628events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-07-01T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:50.774531+00:00",
+      "sha256": "188f89e0aa24e4a237cceb0cfd556b3574f68ff521fac97b710a765156a28230",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240628events.txt"
+    },
+    {
+      "bytes": 2789,
+      "date": "2024-06-29",
+      "file": "20240629events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-07-02T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:50.761005+00:00",
+      "sha256": "3c1d764412b0fc2c5c4f7b17943e882e4075e32c87be43aab483d50ec3274924",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240629events.txt"
+    },
+    {
+      "bytes": 2052,
+      "date": "2024-06-30",
+      "file": "20240630events.txt",
+      "kind": "swpc_daily_events",
+      "last_modified_at_utc": "2024-07-03T03:57:05+00:00",
+      "received_at_utc": "2026-12-10T18:00:50.799501+00:00",
+      "sha256": "8b0d484e624c9d779a3b2f9853c4cc042199479fc59a7c832d8e367b9ed39992",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2024/06/20240630events.txt"
+    }
+  ],
+  "config_sha256": "592e534a5b8124107e45f96c874460a08ee37fd59197bd65352f3c8172cff878",
+  "dataset_id": "goes18-2024q2-development-v1"
+}

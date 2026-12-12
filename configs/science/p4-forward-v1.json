@@ -1,0 +1,182 @@
+{
+  "id": "p4-forward-v1",
+  "base": "41a27483474afdbebbc507fdd038343e6d0b4419",
+  "target": "goes_m1_onset_24h",
+  "task": "retrospective development only",
+  "horizon_hours": 24,
+  "embargo_after_horizon_hours": 73,
+  "seed": 102,
+  "development_start": "2022-09-15",
+  "regression_only": [
+    "2025-08-01",
+    "2026-01-01"
+  ],
+  "sealed": [
+    "2026-01-01",
+    "2026-07-01"
+  ],
+  "source_sha256": {
+    "experiments/outputs/phase3-v1/dataset.json": "3fa617de082385143e71bdd8595519ddc057e9e8e936b26a0c20fe88077f60b0",
+    "experiments/outputs/phase3-v1/split.json": "d9f16fc8323e6ea9a471cf70e760fb4870bb339f0ad5a2d64b5e7230cebdedd2",
+    "experiments/outputs/phase3-v1/issues.jsonl": "686fe586432fd32c86eadca89fec1eea745ab5b28cd7beabdcb079b3e3c64ac4",
+    "experiments/outputs/phase3-v1/editions.json": "1ee99e6b6ecbd7ec4be5ec64f579a770a88cebe080df2d2b411dc01525304008",
+    "experiments/outputs/phase3-v1/frozen-decision.json": "4e5f1080870507243ec52f7fb86d95d836eecb7da7afadc0a457cd46280a241f",
+    "experiments/outputs/phase3-v1/audit-predictions.jsonl": "2194d6a800f08a596838d1ca1d56b8980dded6d521cc2751ed2863ff3088cd63",
+    "experiments/outputs/phase3-v1/verification.json": "a409a21129a5e971b3c86429e03a605b6c97d2f8f7cdc087a3809be6e3f10e33",
+    "experiments/outputs/phase3-v1/artifact.json": "dd036c406784c4ec33684e45210d0c0ca3f09c533433fa1a5ac015a6e6e0e3a5",
+    "artifacts/phase3/goes18-research-4e5f108087050724/manifest.json": "b3e4bb5fb61ee574c6cb82d952b6990baf717f124e4621c7b7075e621bd53931",
+    "artifacts/phase3/goes18-research-4e5f108087050724/model.json": "931c640b55912d5eceb54e3e6de85ecd085957044c0baf06189e4882703767f1",
+    "configs/science/phase3-v1.json": "1b8ecc9c4d772034eaadde6d619d09ca7d163ceb6c2d9debec673b42b66c7c7d"
+  },
+  "roles": [
+    "train",
+    "selection",
+    "calibration",
+    "decision",
+    "audit"
+  ],
+  "folds": [
+    [
+      "2022-09-15",
+      "2023-07-01",
+      "2023-10-01",
+      "2024-04-01",
+      "2024-07-01",
+      "2024-10-01"
+    ],
+    [
+      "2022-09-15",
+      "2023-10-01",
+      "2024-01-01",
+      "2024-07-01",
+      "2024-10-01",
+      "2025-01-01"
+    ],
+    [
+      "2022-09-15",
+      "2024-01-01",
+      "2024-04-01",
+      "2024-10-01",
+      "2025-01-01",
+      "2025-04-01"
+    ],
+    [
+      "2022-09-15",
+      "2024-04-01",
+      "2024-07-01",
+      "2025-01-01",
+      "2025-04-01",
+      "2025-07-01"
+    ]
+  ],
+  "support": {
+    "train_onsets": 50,
+    "train_onset_days": 30,
+    "calibration_onsets": 30,
+    "isotonic_onset_days": 60,
+    "selection_and_decision_min_each_class": 24,
+    "rule": "Skip deficient folds without shifting dates. Report missing discrimination as null."
+  },
+  "models": [
+    "history_logit",
+    "full_logit",
+    "lightgbm_7",
+    "xgboost_3"
+  ],
+  "mappings": [
+    "identity",
+    "sigmoid",
+    "isotonic"
+  ],
+  "simplicity_brier": 0.002,
+  "decision_rule": "Select on earlier Brier with compact then full logistic preferred within tolerance. Refit train + selection. Fit maps only on calibration and require both decision losses to beat identity. Compare frozen choices on the next quarter. Keep incumbent unless pooled Brier improves by >0.002 and log loss improves, at least three folds agree and all shifted intervals exclude zero. Independent confirmation still required.",
+  "uncertainty": {
+    "hours": [
+      96,
+      168,
+      648
+    ],
+    "origin_fraction": [
+      0,
+      0.5
+    ],
+    "draws": 2000,
+    "minimum_blocks": 6,
+    "method": "paired UTC calendar blocks, within fold and pooled on unique hours; 95% percentile; background split by refit median floor_72h"
+  },
+  "warnings": {
+    "cuts": [
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7
+    ],
+    "confirmation_issues": [
+      1,
+      2,
+      3
+    ],
+    "cooldown_hours": [
+      0,
+      6,
+      12,
+      24
+    ],
+    "reference_cut": 0.35,
+    "minimum_event_recall": null,
+    "maximum_false_episodes_per_day": null,
+    "maximum_warning_hours_per_day": null,
+    "decision": "Withhold pending approved budget and B4 timelines. Enforce all limits in every decision fold. Rank by missed onsets, false burden, active hours and repeats. Confirm on new evidence."
+  },
+  "quiet": {
+    "primary_hours": 72,
+    "sensitivity_hours": [
+      24,
+      48
+    ],
+    "lead_hours": [
+      0,
+      1,
+      3,
+      6
+    ],
+    "confirmation_issues": 2,
+    "change": "history_logit + upward_cusum",
+    "hazard": "Pooled discrete logistic, 4 six-hour intervals, prior complete subintervals only, one first qualifying onset in the horizon. Condition on issue-time quiet flux and separately verify catalog silence.",
+    "minimum_independent_storms": 97,
+    "precision": "Worst-case binomial 95% half-width <= 0.10 for recall requires ceil(1.96^2 * .25/.1^2) independent storms. Also require paired block evidence at matched false burden. Otherwise exploratory.",
+    "reservation": "D3 must supply disjoint independently grouped data outside the pre-2026 development and sealed intervals, including warmup and follow-up. No D3 release in this run. Original four are regression diagnostics only."
+  },
+  "briefing": {
+    "allowed_oof": [
+      "2024-07-01",
+      "2025-07-01"
+    ],
+    "intents": [
+      "drivers",
+      "baseline",
+      "reliability",
+      "quiet",
+      "quality",
+      "outcome"
+    ],
+    "min_training": 1200,
+    "minimum_blind_groups_per_intent": 20,
+    "arms": [
+      "rules",
+      "base",
+      "adapted"
+    ],
+    "critical_errors_allowed": 0,
+    "maximum_spend": 0,
+    "export": false,
+    "policy": "Blind, grouped storm comparison. Distinct templates, windows and storms across splits. No duplicates, audit, synthetic training or future facts. Require higher required fact recall and blind usefulness over both controls with paired 95% lower bounds > 0, no grounding loss. No authorization."
+  }
+}

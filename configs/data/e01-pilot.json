@@ -1,0 +1,279 @@
+{
+  "schema_version": "0",
+  "manifest_id": "helioguard-e01-20261210-v1",
+  "archive_reconstruction_lag_hours": 72,
+  "swpc_captures": [
+    "primary-warm.json",
+    "primary-poll-1.json",
+    "primary-poll-2.json",
+    "primary-poll-3.json",
+    "primary-poll-4.json",
+    "secondary-warm.json"
+  ],
+  "archive_captures": [
+    "sci_xrsf-l2-avg1m_g16_d20170906_v2-2-2.nc",
+    "sci_xrsf-l2-avg1m_g16_d20180715_v2-2-2.nc",
+    "sci_xrsf-l2-avg1m_g16_d20250407_v2-2-2.nc",
+    "sci_xrsf-l2-avg1m_g18_d20250407_v2-2-2.nc",
+    "sci_xrsf-l2-avg1m_g18_d20261208_v2-2-2.nc",
+    "sci_xrsf-l2-avg1m_g18_d20261209_v2-2-2.nc",
+    "sci_xrsf-l2-avg1m_g19_d20250407_v2-2-2.nc",
+    "sci_xrsf-l2-avg1m_g19_d20261208_v2-2-2.nc",
+    "sci_xrsf-l2-avg1m_g19_d20261209_v2-2-2.nc"
+  ],
+  "primary_sequence": [
+    "primary-warm.json",
+    "primary-poll-1.json",
+    "primary-poll-2.json",
+    "primary-poll-3.json",
+    "primary-poll-4.json"
+  ],
+  "edited_event_captures": [
+    "edited-events.json",
+    "edited-events-2.json"
+  ],
+  "historical_edited_event": {
+    "file": "swpc-20170902-edited.txt",
+    "date": "2017-09-02",
+    "peak_hhmm": "1541"
+  },
+  "benchmark": "suryabench-train.csv",
+  "flux_overlaps": [
+    {
+      "name": "warm_start_GOES_18_vs_GOES_19",
+      "left": [
+        "primary-warm.json"
+      ],
+      "right": [
+        "secondary-warm.json"
+      ]
+    },
+    {
+      "name": "GOES_18_SWPC_vs_NCEI_2026_12_08_09",
+      "left": [
+        "primary-warm.json"
+      ],
+      "right": [
+        "sci_xrsf-l2-avg1m_g18_d20261208_v2-2-2.nc",
+        "sci_xrsf-l2-avg1m_g18_d20261209_v2-2-2.nc"
+      ]
+    },
+    {
+      "name": "GOES_19_SWPC_vs_NCEI_2026_12_08_09",
+      "left": [
+        "secondary-warm.json"
+      ],
+      "right": [
+        "sci_xrsf-l2-avg1m_g19_d20261208_v2-2-2.nc",
+        "sci_xrsf-l2-avg1m_g19_d20261209_v2-2-2.nc"
+      ]
+    },
+    {
+      "name": "GOES_East_transition_G16_vs_G19_2025_04_07",
+      "left": [
+        "sci_xrsf-l2-avg1m_g16_d20250407_v2-2-2.nc"
+      ],
+      "right": [
+        "sci_xrsf-l2-avg1m_g19_d20250407_v2-2-2.nc"
+      ]
+    }
+  ],
+  "label_windows": [
+    {
+      "name": "near_threshold_disagreement",
+      "catalog": "noaa-2017.csv",
+      "start": "2017-09-01T00:00:00Z",
+      "end": "2017-09-03T00:00:00Z"
+    },
+    {
+      "name": "active",
+      "catalog": "noaa-2017.csv",
+      "start": "2017-09-05T00:00:00Z",
+      "end": "2017-09-10T00:00:00Z"
+    },
+    {
+      "name": "quiet",
+      "catalog": "noaa-2018.csv",
+      "start": "2018-07-14T00:00:00Z",
+      "end": "2018-07-18T00:00:00Z"
+    }
+  ],
+  "captures": [
+    {
+      "file": "primary-warm.json",
+      "url": "https://services.swpc.noaa.gov/json/goes/primary/xrays-7-day.json",
+      "received_at_utc": "2026-12-10T12:18:17.911580Z",
+      "sha256": "6ce550707ec76a92266bc46ee7d6dfa39b49f49127086ec6eb1a6a2b3c368a39",
+      "bytes": 4552404,
+      "last_modified_at_utc": "2026-12-10T12:17:27Z",
+      "http_date_utc": "2026-12-10T12:18:00Z"
+    },
+    {
+      "file": "primary-poll-1.json",
+      "url": "https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json",
+      "received_at_utc": "2026-12-10T12:18:18.704985Z",
+      "sha256": "dc839234538c371e506c99f69a83618705cab04e976afaafc937250b1b01dbfc",
+      "bytes": 163242,
+      "last_modified_at_utc": "2026-12-10T12:17:23Z",
+      "http_date_utc": "2026-12-10T12:17:40Z"
+    },
+    {
+      "file": "primary-poll-2.json",
+      "url": "https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json",
+      "received_at_utc": "2026-12-10T12:18:53.353007Z",
+      "sha256": "dc839234538c371e506c99f69a83618705cab04e976afaafc937250b1b01dbfc",
+      "bytes": 163242,
+      "last_modified_at_utc": "2026-12-10T12:17:23Z",
+      "http_date_utc": "2026-12-10T12:18:45Z"
+    },
+    {
+      "file": "primary-poll-3.json",
+      "url": "https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json",
+      "received_at_utc": "2026-12-10T12:21:12.092273Z",
+      "sha256": "bd41f19cc0e09a7466f31048f89e7731d381d71dd111d382d9bbb7718922ab93",
+      "bytes": 163250,
+      "last_modified_at_utc": "2026-12-10T12:20:04Z",
+      "http_date_utc": "2026-12-10T12:20:40Z"
+    },
+    {
+      "file": "primary-poll-4.json",
+      "url": "https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json",
+      "received_at_utc": "2026-12-10T12:23:03.386782Z",
+      "sha256": "ae1f99d57d02840b84908f60b4a70359e909a82319bacdd332f5bcfcf0b8787b",
+      "bytes": 163251,
+      "last_modified_at_utc": "2026-12-10T12:21:51Z"
+    },
+    {
+      "file": "secondary-warm.json",
+      "url": "https://services.swpc.noaa.gov/json/goes/secondary/xrays-7-day.json",
+      "received_at_utc": "2026-12-10T12:18:20.360785Z",
+      "sha256": "aedbb527dc83ce654c2144b5ac9457162dea30a19bda8e563cd27c5ea5206e14",
+      "bytes": 4580006,
+      "last_modified_at_utc": "2026-12-10T12:16:32Z",
+      "http_date_utc": "2026-12-10T12:17:28Z"
+    },
+    {
+      "file": "sci_xrsf-l2-avg1m_g16_d20170906_v2-2-2.nc",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes16/l2/data/xrsf-l2-avg1m_science/2017/09/sci_xrsf-l2-avg1m_g16_d20170906_v2-2-2.nc",
+      "received_at_utc": "2026-12-10T12:18:56.520831Z",
+      "sha256": "9c9b0daf8e038138734087685bea2c0be9fb2f6873dcdd3605f1011e4e8ba828",
+      "bytes": 299492,
+      "last_modified_at_utc": "2026-11-16T05:27:21Z"
+    },
+    {
+      "file": "sci_xrsf-l2-avg1m_g16_d20180715_v2-2-2.nc",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes16/l2/data/xrsf-l2-avg1m_science/2018/07/sci_xrsf-l2-avg1m_g16_d20180715_v2-2-2.nc",
+      "received_at_utc": "2026-12-10T12:18:59.258678Z",
+      "sha256": "1cec47418304a935cfc21efb4abe6bb3a465be0f0c22152c5fafe97ecfda070d",
+      "bytes": 292012,
+      "last_modified_at_utc": "2026-11-16T05:26:46Z"
+    },
+    {
+      "file": "sci_xrsf-l2-avg1m_g16_d20250407_v2-2-2.nc",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes16/l2/data/xrsf-l2-avg1m_science/2025/04/sci_xrsf-l2-avg1m_g16_d20250407_v2-2-2.nc",
+      "received_at_utc": "2026-12-10T12:19:01.834018Z",
+      "sha256": "51918b42431ccf3348bfc34439eaed191fbd2a59be928512b6946c320ab0a1af",
+      "bytes": 278921,
+      "last_modified_at_utc": "2026-11-16T05:29:52Z"
+    },
+    {
+      "file": "sci_xrsf-l2-avg1m_g18_d20250407_v2-2-2.nc",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes18/l2/data/xrsf-l2-avg1m_science/2025/04/sci_xrsf-l2-avg1m_g18_d20250407_v2-2-2.nc",
+      "received_at_utc": "2026-12-10T12:19:05.774026Z",
+      "sha256": "c2cd15bf5cec745ac3cf61d95417672a4c57287c16e8605ce017d698182663c7",
+      "bytes": 298358,
+      "last_modified_at_utc": "2026-11-16T07:52:34Z"
+    },
+    {
+      "file": "sci_xrsf-l2-avg1m_g18_d20261208_v2-2-2.nc",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes18/l2/data/xrsf-l2-avg1m_science/2026/12/sci_xrsf-l2-avg1m_g18_d20261208_v2-2-2.nc",
+      "received_at_utc": "2026-12-10T12:19:12.758299Z",
+      "sha256": "66eaf9b75e3adec5e7e99730fea0a90b253584e10ad8a87fb6ba05f6012bc75f",
+      "bytes": 288902,
+      "last_modified_at_utc": "2026-12-09T04:20:19Z"
+    },
+    {
+      "file": "sci_xrsf-l2-avg1m_g18_d20261209_v2-2-2.nc",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes18/l2/data/xrsf-l2-avg1m_science/2026/12/sci_xrsf-l2-avg1m_g18_d20261209_v2-2-2.nc",
+      "received_at_utc": "2026-12-10T12:19:15.468095Z",
+      "sha256": "b83e090cd62e9f9aa3075c820473775f5f158c0063c7a6f9aa93cdfb542adc09",
+      "bytes": 290907,
+      "last_modified_at_utc": "2026-12-10T04:22:26Z"
+    },
+    {
+      "file": "sci_xrsf-l2-avg1m_g19_d20250407_v2-2-2.nc",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes19/l2/data/xrsf-l2-avg1m_science/2025/04/sci_xrsf-l2-avg1m_g19_d20250407_v2-2-2.nc",
+      "received_at_utc": "2026-12-10T12:19:09.698105Z",
+      "sha256": "2552cba5df9a26a3bba8da0b51976ca24b72aa9b4a3d81aea0380767eeadbeac",
+      "bytes": 296022,
+      "last_modified_at_utc": "2026-11-16T08:35:28Z"
+    },
+    {
+      "file": "sci_xrsf-l2-avg1m_g19_d20261208_v2-2-2.nc",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes19/l2/data/xrsf-l2-avg1m_science/2026/12/sci_xrsf-l2-avg1m_g19_d20261208_v2-2-2.nc",
+      "received_at_utc": "2026-12-10T12:19:18.000362Z",
+      "sha256": "91d67e6e10b2e11b80d271cf81d94ed72f9e1e95b0bf31011c010c245a85a7db",
+      "bytes": 297848,
+      "last_modified_at_utc": "2026-12-09T04:27:53Z"
+    },
+    {
+      "file": "sci_xrsf-l2-avg1m_g19_d20261209_v2-2-2.nc",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes19/l2/data/xrsf-l2-avg1m_science/2026/12/sci_xrsf-l2-avg1m_g19_d20261209_v2-2-2.nc",
+      "received_at_utc": "2026-12-10T12:19:20.670295Z",
+      "sha256": "67eca7b6cb9d88b84e34371ce057b1bf684a77491b2b5d3f219a760c1d16b92f",
+      "bytes": 299067,
+      "last_modified_at_utc": "2026-12-10T04:32:08Z"
+    },
+    {
+      "file": "edited-events.json",
+      "url": "https://services.swpc.noaa.gov/json/edited_events.json",
+      "received_at_utc": "2026-12-10T12:18:54.023656Z",
+      "sha256": "368888bcd6c6aa8d60a6970130f95ccf167d5bdc1b98a1756555a000a1f5e71d",
+      "bytes": 462164,
+      "last_modified_at_utc": "2026-12-10T12:16:42Z",
+      "http_date_utc": "2026-12-10T12:17:57Z"
+    },
+    {
+      "file": "edited-events-2.json",
+      "url": "https://services.swpc.noaa.gov/json/edited_events.json",
+      "received_at_utc": "2026-12-10T12:21:12.869482Z",
+      "sha256": "368888bcd6c6aa8d60a6970130f95ccf167d5bdc1b98a1756555a000a1f5e71d",
+      "bytes": 462164,
+      "last_modified_at_utc": "2026-12-10T12:19:56Z",
+      "http_date_utc": "2026-12-10T12:20:58Z"
+    },
+    {
+      "file": "noaa-2017.csv",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/multi/l2/data/xrsf-l2-flrpt_science/csv/sci_xrsf-l2-flrpt_geo_y2017_v1-0-1.csv",
+      "received_at_utc": "2026-12-10T12:18:55.965607Z",
+      "sha256": "a22075f1e9ba4ba775a52451122445f31d345ef376a7a316de23fd8bdf489c1a",
+      "bytes": 331330,
+      "last_modified_at_utc": "2026-11-24T18:31:04Z",
+      "http_date_utc": "2026-12-10T12:18:55Z"
+    },
+    {
+      "file": "noaa-2018.csv",
+      "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/multi/l2/data/xrsf-l2-flrpt_science/csv/sci_xrsf-l2-flrpt_geo_y2018_v1-0-1.csv",
+      "received_at_utc": "2026-12-10T12:18:57.200263Z",
+      "sha256": "e107558c8929313467144e6cd431f46bab97d76b2b42581d2f3caa21b9bc79c7",
+      "bytes": 83715,
+      "last_modified_at_utc": "2026-11-24T18:31:04Z",
+      "http_date_utc": "2026-12-10T12:18:57Z"
+    },
+    {
+      "file": "suryabench-train.csv",
+      "url": "https://huggingface.co/datasets/nasa-ibm-ai4science/surya-bench-flare-forecasting/resolve/bf474bc1e7752bd529e9707650f9310db8693763/train.csv",
+      "received_at_utc": "2026-12-10T12:18:58.573790Z",
+      "sha256": "2f3a40b2074ac8984593d53df4f81434ec91f34bb7629066252f3e0bcd8e37b7",
+      "bytes": 2517593,
+      "http_date_utc": "2026-12-09T12:34:02Z"
+    },
+    {
+      "file": "swpc-20170902-edited.txt",
+      "url": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/2017/09/20170902events.txt",
+      "received_at_utc": "2026-12-10T12:27:50.527799Z",
+      "sha256": "43028b1fb78b66a5b8bc3fc319742233902cfdf67cf42b28476a220eea620953",
+      "bytes": 4337
+    }
+  ]
+}

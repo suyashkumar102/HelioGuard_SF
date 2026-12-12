@@ -1,0 +1,23 @@
+{
+  "protocol": "swpc-edition-research-v1",
+  "target_id": "goes_m1_onset_24h",
+  "roles": {
+    "train": ["2022-09-15", "2024-01-01"],
+    "selection": ["2024-01-01", "2024-09-01"],
+    "calibration": ["2024-09-01", "2025-03-01"],
+    "decision": ["2025-03-01", "2025-08-01"],
+    "audit": ["2025-08-01", "2026-01-01"],
+    "final_test": ["2026-01-01", "2026-07-01"]
+  },
+  "embargo_hours_after_horizon": 73,
+  "min_train_onsets": 50,
+  "min_train_event_days": 30,
+  "min_calibration_onsets": 30,
+  "seed": 102,
+  "bootstrap_draws": 2000,
+  "block_hours": [96, 168, 648],
+  "quiet_hours": [24, 48, 72],
+  "quiet_primary_hours": 72,
+  "threshold_grid": [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95],
+  "reliability_edges": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]
+}
