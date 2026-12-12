@@ -49,14 +49,15 @@ function ContributionChart({ contributions }: { contributions: Contribution[] })
               {description && <p>{description}</p>}
             </div>
             <div className="why-driver-effect">
+              <span className="why-driver-direction">
+                <span aria-hidden="true">{direction === "lower" ? "↓" : direction === "higher" ? "↑" : "·"}</span>
+                {direction === "lower" ? "Lowered the score" : direction === "higher" ? "Raised the score" : "No effect"}
+              </span>
               <span className="why-driver-track" aria-hidden="true">
                 <span
                   className="why-driver-bar"
                   style={{ width: max > 0 ? `${Math.abs(item.value) / max * 50}%` : "0%" }}
                 />
-              </span>
-              <span className="why-driver-direction">
-                {direction === "lower" ? "Lowered the score" : direction === "higher" ? "Raised the score" : "No effect"}
               </span>
             </div>
           </li>
@@ -145,7 +146,7 @@ export default function ExplainabilityView({ adapter }: ExplainabilityViewProps)
               {forecastContext(record, adapter.mode === "fixture")}
             </p>
             <strong className="why-probability">{percentage(record.probability)}</strong>
-            <h2 id="why-probability-label">Chance of a new M1.0+ solar flare in the next 24 hours</h2>
+            <h2 id="why-probability-label">Chance of a new M-class or stronger flare within 24 hours</h2>
             <p className="why-issued">
               Issued <time dateTime={record.issued_at_utc}>{formatUtc(record.issued_at_utc)}</time>
               {record.availability === "degraded" && " · Degraded input quality"}
@@ -153,10 +154,11 @@ export default function ExplainabilityView({ adapter }: ExplainabilityViewProps)
           </div>
           {record.baseline && (
             <div className="why-baseline">
-              <h3>Reference forecast</h3>
+              <div>
+                <h3>Reference forecast</h3>
+                <p>{record.baseline.method === "xrs_persistence" ? "Based on whether X-ray flux reached M-class in the previous 24 hours." : record.baseline.method.replaceAll("_", " ")}</p>
+              </div>
               <strong>{percentage(record.baseline.probability)}</strong>
-              <p>{record.baseline.method === "xrs_persistence" ? "XRS persistence" : record.baseline.method.replaceAll("_", " ")}</p>
-              {record.baseline.method === "xrs_persistence" && <p>Uses whether X-ray flux reached M1.0 in the previous 24 hours.</p>}
             </div>
           )}
         </article>

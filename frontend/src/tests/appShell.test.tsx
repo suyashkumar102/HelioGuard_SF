@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../app/App";
 import { readRoute, routePath } from "../app/routes";
 
-vi.mock("../legacy/legacyApp.js", () => ({}));
+vi.mock("../legacy/legacyApp.js", () => ({ mountLegacyLanding: () => () => {} }));
 
 afterEach(() => {
   window.history.replaceState(null, "", "/");

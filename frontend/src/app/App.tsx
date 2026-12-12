@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { getConfiguredAdapter } from "../api/adapter";
 import FeatureDetailPage from "../features/detail/FeatureDetailPage";
 import { useCustomCursor } from "../hooks/useCustomCursor";
+import SolarSystemScene from "../features/solar-system/SolarSystemScene";
 import RouteLink from "./RouteLink";
+import { featureArtwork } from "./featureArtwork";
 import { appNavigation, readRoute, routePath, type AppRoute, type DetailRoute } from "./routes";
 
 export default function App() {
@@ -58,7 +60,7 @@ export default function App() {
 
       {landingMounted && (
         <div className="landing-shell" hidden={route !== "home"}>
-          <LandingPage onNavigate={navigate} />
+          <LandingPage active={route === "home"} onNavigate={navigate} />
         </div>
       )}
       {route !== "home" && (
@@ -73,15 +75,20 @@ export default function App() {
 }
 
 interface LandingPageProps {
+  active: boolean;
   onNavigate: (route: AppRoute) => void;
 }
 
-function LandingPage({ onNavigate }: LandingPageProps) {
+function LandingPage({ active, onNavigate }: LandingPageProps) {
   useEffect(() => {
-    void import("../legacy/legacyApp.js");
+    let mounted = true;
+    let dispose: (() => void) | undefined;
+    void import("../legacy/legacyApp.js").then(({ mountLegacyLanding }) => {
+      if (mounted) dispose = mountLegacyLanding();
+    });
     return () => {
-      window.dispatchEvent(new CustomEvent("helioguard:legacy-unmount"));
-      (window as Window & { __HELIOGUARD_LEGACY_APP__?: boolean }).__HELIOGUARD_LEGACY_APP__ = false;
+      mounted = false;
+      dispose?.();
     };
   }, []);
 
@@ -90,17 +97,11 @@ function LandingPage({ onNavigate }: LandingPageProps) {
       <div className="film-grain" aria-hidden="true" />
 
       <header className="hero" id="hero">
-        <canvas id="solar-canvas" className="solar-canvas" aria-label="Interactive 3D Solar System" />
+        <div className="hero-starlight" aria-hidden="true" />
+        <SolarSystemScene active={active} onOpenLive={() => onNavigate("live")} />
         <div className="intro-curtain" id="intro-curtain" aria-hidden="true" />
-        <div className="planet-hover-label" id="planet-hover-label" hidden aria-hidden="true">
-          <span className="hover-hairline" />
-          <div className="hover-text">
-            <span className="hover-name" id="hover-name">Earth</span>
-            <span className="hover-au" id="hover-au">1.00 AU</span>
-          </div>
-        </div>
         <div className="hero-brand" id="hero-brand">
-          <h1 className="hero-wordmark" id="hero-wordmark">HELIOGUARD</h1>
+          <h1 className="hero-wordmark" id="hero-wordmark" aria-label="HELIOGUARD">HELIOGUARD</h1>
           <p className="hero-subtitle">Will an M-class or stronger solar flare begin in the next 24 hours? Replay a historical forecast using NOAA observations.</p>
           <div className="hero-actions">
             <a className="guide-action" href="/replay">Explore a real forecast <span aria-hidden="true">→</span></a>
@@ -108,47 +109,15 @@ function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
         </div>
         <div className="hero-top-right"><span className="mono-dim">Current time · </span><span className="mono-dim" id="hero-utc">00:00:00 UTC</span></div>
-        <div className="time-controls" role="group" aria-label="Simulation speed">
-          {[
-            [0, "Pause"],
-            [1, "1x"],
-            [10, "10x"],
-            [100, "100x"],
-          ].map(([speed, label]) => (
-            <button type="button" className={`time-btn${speed === 1 ? " is-active" : ""}`} data-speed={speed} key={String(speed)}>
-              {label}
-            </button>
-          ))}
-        </div>
         <div className="hero-bottom-right">
-          <div className="reset-wrap">
-            <span className="reset-label" aria-hidden="true">RESET</span>
-            <button type="button" className="reset-btn" id="reset-view-btn" aria-label="Reset view" title="Reset view (R)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><polyline points="3 3 3 8 8 8" />
-              </svg>
-            </button>
-          </div>
           <a href="#dashboard" className="scroll-cue" id="scroll-cue" aria-label="Scroll to features">
             <span className="scroll-track" aria-hidden="true"><span className="scroll-dot" /></span>
             <span className="scroll-text">SCROLL</span>
           </a>
         </div>
-        <aside className="planet-drawer" id="planet-drawer" aria-hidden="true" aria-labelledby="drawer-planet-name">
-          <div className="drawer-header">
-            <div><span className="drawer-kicker" id="drawer-kicker">SOLAR SYSTEM BODY</span><h2 className="drawer-title" id="drawer-planet-name">Earth</h2></div>
-            <button type="button" className="drawer-back" id="drawer-back-btn">← Back to system</button>
-          </div>
-          <table className="drawer-table"><tbody id="drawer-facts" /></table>
-          <div className="drawer-helioguard" id="drawer-helioguard" hidden>
-            <p className="helioguard-line">Research prototype for 24-hour solar flare forecasts.</p>
-            <button type="button" className="helioguard-jump" id="drawer-forecast-link">Open NOAA monitoring →</button>
-          </div>
-        </aside>
       </header>
 
       <main className="features-wrapper" id="dashboard">
-        <canvas id="features-starfield" className="features-starfield" aria-hidden="true" />
         <nav className="feature-progress" id="feature-progress" aria-label="Feature navigation">
           <div className="progress-ticks">
             {[
@@ -206,6 +175,7 @@ function LandingPage({ onNavigate }: LandingPageProps) {
         <footer className="ending-footer">
           <div className="footer-row">
             <span>NOAA GOES and SWPC event reports</span><span>Blue Marble imagery from NASA Earth Observatory</span>
+            <a href="https://cloud.solarsystemscope.com/textures/">Planetary textures · Solar System Scope, CC BY 4.0</a>
             <span>Research prototype. Not for operational use.</span><span>HELIOGUARD PROJECT</span><span id="footer-utc">00:00:00 UTC</span>
           </div>
         </footer>
@@ -227,15 +197,25 @@ interface FeatureSceneProps {
 }
 
 function FeatureScene(props: FeatureSceneProps) {
+  const artwork = featureArtwork[props.route];
   return (
-    <section className={`feature-scene ${props.className}`} data-scene={props.scene} data-index={props.index} data-title={props.title}>
+    <section className={`feature-scene ${props.className}`} data-scene={props.scene} data-index={props.index} data-title={props.title} inert={props.index !== 0}>
       <div className="scene-ambient-glow" aria-hidden="true" />
-      <div className="scene-media is-fallback" aria-hidden="true">
+      <div className="scene-media" aria-hidden="true">
         <div className="scene-media-parallax">
-          <div className="scene-media-fallback" />
+          <img
+            className="scene-media-img"
+            src={artwork.small}
+            srcSet={artwork.small + " 1280w, " + artwork.large + " 1920w"}
+            sizes="(max-width: 900px) 100vw, 77vw"
+            loading="lazy"
+            decoding="async"
+            alt=""
+          />
         </div>
-        <div className="scene-media-grain" />
+        <div className="scene-photo-shade" />
       </div>
+      <span className="scene-credit">{artwork.caption}</span>
       <div className="scene-box-col">
         <RouteLink
           to={props.route}
@@ -248,7 +228,6 @@ function FeatureScene(props: FeatureSceneProps) {
             <h2 className="box-title" dangerouslySetInnerHTML={{ __html: props.boxTitle }} />
             <p className="box-desc">{props.description}</p>
           </div>
-          <hr className="box-rule" />
           <span className="feature-card-cta">Explore feature <span aria-hidden="true">→</span></span>
         </RouteLink>
       </div>

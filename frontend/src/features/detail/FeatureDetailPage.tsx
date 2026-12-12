@@ -6,6 +6,8 @@ import ExplainabilityView from "../explainability/ExplainabilityView";
 import VerificationView from "../verification/VerificationView";
 import type { ApiAdapter } from "../../api/adapter";
 import RouteLink from "../../app/RouteLink";
+import { detailArtwork } from "./detailArtwork";
+import "./detailArtwork.css";
 import type { DetailRoute, AppRoute } from "../../app/routes";
 
 interface FeatureDetailPageProps {
@@ -27,7 +29,7 @@ const details: Record<DetailRoute, {
   explainability: {
     number: "02",
     title: "Why this forecast?",
-    description: "See which solar measurements raised or lowered the model’s score.",
+    description: "See how recent NOAA X-ray measurements shaped the predicted chance of a solar flare.",
   },
   replay: {
     number: "03",
@@ -49,11 +51,26 @@ const details: Record<DetailRoute, {
 export default function FeatureDetailPage({ route, adapter, onNavigate }: FeatureDetailPageProps) {
   const detail = details[route];
   const isExplainability = route === "explainability";
+  const artwork = detailArtwork[route];
   const params = new URLSearchParams(window.location.search);
 
   return (
-    <main className={isExplainability ? "feature-detail feature-detail--explainability" : "feature-detail"} aria-labelledby="feature-detail-title">
-      <div className="feature-detail-backdrop" aria-hidden="true" />
+    <main
+      className={isExplainability ? "feature-detail feature-detail--explainability" : "feature-detail"}
+      data-feature={route}
+      aria-labelledby="feature-detail-title"
+    >
+      <div className="feature-detail-backdrop feature-detail-backdrop--artwork" aria-hidden="true">
+        <img
+          key={route}
+          src={artwork.small}
+          srcSet={artwork.small + " 768w, " + artwork.large + " 1536w"}
+          sizes="(max-width: 760px) 100vw, 75vw"
+          decoding="async"
+          alt=""
+        />
+        <div className="feature-detail-shade" />
+      </div>
 
       <header className="feature-detail-heading">
         <RouteLink to="home" onNavigate={onNavigate} className="detail-back-link">
@@ -79,7 +96,7 @@ export default function FeatureDetailPage({ route, adapter, onNavigate }: Featur
           <Support />
         )}
       </section>
-
+      <footer className="feature-detail-credit">{artwork.caption}</footer>
     </main>
   );
 }

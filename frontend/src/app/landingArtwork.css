@@ -1,0 +1,118 @@
+
+/* A restrained exposure gradient lets the WebGL stars define the depth. */
+.hero-starlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 73% 39%, #070b12 0%, transparent 51%),
+    radial-gradient(ellipse at 88% 76%, #060a11 0%, transparent 46%),
+    linear-gradient(118deg, #030508 0%, #05080e 55%, #030508 100%);
+}
+.hero:has(.hero-starlight)::after {
+  background: radial-gradient(ellipse 58% 43% at 4% 51%, #060a1380, #060a1338 60%, transparent 100%);
+}
+
+.features-wrapper .features-stage { background: #070a13; }
+.features-wrapper .feature-scene .scene-media {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  transform: none;
+  will-change: auto;
+}
+.feature-scene .scene-media-parallax {
+  position: absolute;
+  inset: 0;
+  width: 77%;
+  height: 100%;
+  mask-image: linear-gradient(to var(--art-fade), #000 0 50%, #0008 76%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to var(--art-fade), #000 0 50%, #0008 76%, transparent 100%);
+  mask-composite: add;
+  will-change: auto;
+}
+.scene--img-left { --art-fade: right; }
+.scene--img-right { --art-fade: left; }
+.scene--img-right .scene-media-parallax { left: auto; right: 0; }
+.feature-scene .scene-media-img {
+  position: absolute;
+  inset: 0;
+  object-position: var(--art-focus, center);
+  filter: saturate(.87);
+  opacity: .92;
+}
+.feature-scene[data-scene="feature-forecast"] { --art-focus: 40% 48%; }
+.feature-scene[data-scene="feature-replay"] { --art-focus: 39% 54%; }
+.feature-scene[data-scene="feature-supporting"] { --art-focus: 58% 53%; }
+
+.scene-photo-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(to top, #070a13 0%, #070a13a0 11%, transparent 43%),
+    linear-gradient(to bottom, #070a1391, transparent 27%);
+}
+.feature-scene .scene-box-col {
+  padding-inline: clamp(1.5rem, 8vw, 7rem);
+}
+.features-wrapper .feature-scene .scene-box {
+  width: min(100%, 29rem);
+  height: auto;
+  min-height: 0;
+  padding: clamp(1.35rem, 3vw, 2.6rem);
+  backdrop-filter: none;
+  background: linear-gradient(145deg, #111827f2, #080c15ee);
+  border-radius: 12px;
+  box-shadow: 0 25px 74px #0008;
+  overflow: visible;
+}
+.features-wrapper .scene-box::before { border-radius: inherit; }
+.features-wrapper .box-desc { color: #c5ccda; }
+.features-wrapper .scene-credit {
+  z-index: 3;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  font-size: .62rem;
+  color: #cbd3e2;
+}
+.features-wrapper .feature-card-cta {
+  gap: 1em;
+  margin-top: 1.2rem;
+  text-transform: none;
+  letter-spacing: .055em;
+}
+.feature-card-cta span { font-size: .95rem; line-height: 1; }
+
+@media (max-width: 900px) {
+  .feature-scene .scene-media-parallax {
+    width: 100%;
+    height: 79%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0 48%, #0008 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0 48%, #0008 72%, transparent 100%);
+  }
+  .features-wrapper .feature-scene { justify-content: flex-end; }
+  .features-wrapper .feature-scene .scene-box-col {
+    flex: none;
+    width: 100%;
+    padding: 1rem 1.05rem max(2.6rem, env(safe-area-inset-bottom));
+    overflow: visible;
+  }
+  .features-wrapper .feature-scene .scene-box {
+    max-height: none;
+    justify-content: center;
+  }
+  .features-wrapper .scene-credit { left: 1.2rem; right: auto; bottom: .95rem; }
+}
+@media (max-height: 520px) {
+  .features-wrapper .feature-scene .scene-box-col { padding-block: .65rem 1.7rem; }
+  .features-wrapper .feature-scene .scene-box { padding-block: .9rem; }
+  .features-wrapper .scene-credit { bottom: .5rem; }
+}
+@media (max-width: 768px) {
+  .hero:has(.hero-starlight)::after {
+    background: linear-gradient(0deg, #080c16 3%, #080c16e0 20%, #080c1666 38%, transparent 62%);
+  }
+}
