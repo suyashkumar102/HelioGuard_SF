@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 import json
 from pathlib import Path
+from time import sleep
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
@@ -19,12 +20,22 @@ SWPC_EVENT_ARCHIVE = "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/
 MAX_CAPTURE_BYTES = 64 * 1024 * 1024
 
 
-def fetch_capture(url: str) -> Capture:
+def fetch_capture(url: str, *, timeout: float = 40, retries: int = 2, backoff_seconds: float = .5) -> Capture:
+    if timeout <= 0 or not 0 <= retries <= 3 or not 0 <= backoff_seconds <= 5:
+        raise ValueError("Capture timeout, retries and backoff must be bounded and non-negative")
     request = Request(url, headers={"User-Agent": "HelioGuard-research/0.1"})
-    with urlopen(request, timeout=40) as response:
-        body = response.read(MAX_CAPTURE_BYTES + 1)
-        received = datetime.now(UTC)
-        modified = _last_modified(response.headers.get("Last-Modified"))
+    for attempt in range(retries + 1):
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                body = response.read(MAX_CAPTURE_BYTES + 1)
+                received = datetime.now(UTC)
+                modified = _last_modified(response.headers.get("Last-Modified"))
+            break
+        except (OSError, URLError) as error:
+            if attempt == retries:
+                raise
+            if backoff_seconds:
+                sleep(backoff_seconds * (attempt + 1))
     if not body or len(body) > MAX_CAPTURE_BYTES:
         raise ValueError(f"Unexpected capture size for {url}")
     return Capture(url, body, received, modified)

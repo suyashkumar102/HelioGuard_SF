@@ -85,3 +85,32 @@ def test_swpc_timeout_reports_feed_failure(monkeypatch):
     monkeypatch.setattr(xrs, "urlopen", timeout_feed)
     with pytest.raises(xrs.XRSError, match="timed out"):
         xrs.fetch_swpc()
+
+
+def test_swpc_fetch_retries_with_bounded_backoff(monkeypatch):
+    attempts = []
+    fetch_calls = 0
+
+    class Response(io.BytesIO):
+        headers = {}
+
+    def flaky_feed(url, timeout):
+        nonlocal fetch_calls
+        fetch_calls += 1
+        attempts.append((url, timeout))
+        if fetch_calls < 3:
+            raise OSError("temporary outage")
+        return Response(b"feed")
+
+    monkeypatch.setattr(xrs, "urlopen", flaky_feed)
+    monkeypatch.setattr(xrs, "sleep", lambda seconds: attempts.append(("sleep", seconds)))
+    result = xrs.fetch_swpc(timeout=2, retries=2, backoff_seconds=.25)
+
+    assert result.body == b"feed"
+    assert attempts == [
+        ("https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json", 2),
+        ("sleep", .25),
+        ("https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json", 2),
+        ("sleep", .5),
+        ("https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json", 2),
+    ]

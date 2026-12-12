@@ -30,7 +30,7 @@ def main():
         preview_digest = preview.with_suffix(".sha256")
         settings = Settings(
             _env_file=None, web_root=root / "frontend/dist", ledger_path=Path(folder) / "live.db",
-            replay_context_hours=168, allowed_origins=(),
+            replay_context_hours=168, allowed_origins=(), offline_demo=True,
             warning_preview_path=preview if preview_digest.is_file() else None,
             warning_preview_sha256=preview_digest.read_text(encoding="ascii") if preview_digest.is_file() else None,
         )
