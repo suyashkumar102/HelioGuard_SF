@@ -6,6 +6,7 @@ from email.utils import parsedate_to_datetime
 from hashlib import sha256
 import json
 from math import isfinite
+from time import sleep
 from typing import Literal
 from urllib.error import URLError
 from urllib.request import urlopen
@@ -90,19 +91,27 @@ class Observation(BaseModel):
         return self.product_id, self.satellite_id, self.band, self.sample_at_utc
 
 
-def fetch_swpc(*, role: Role = "primary", warm_start: bool = False, timeout: float = 15) -> Capture:
-    """Fetch one bounded response. The caller owns scheduling, storage and retries."""
-    if role not in ("primary", "secondary") or not isfinite(timeout) or timeout <= 0:
+def fetch_swpc(*, role: Role = "primary", warm_start: bool = False, timeout: float = 15,
+               retries: int = 2, backoff_seconds: float = .5) -> Capture:
+    """Fetch one bounded response with a small, deterministic retry budget."""
+    if (role not in ("primary", "secondary") or not isfinite(timeout) or timeout <= 0
+            or type(retries) is not int or not 0 <= retries <= 3
+            or not isfinite(backoff_seconds) or backoff_seconds < 0 or backoff_seconds > 5):
         raise ValueError("A supported SWPC role and positive finite timeout are required")
     window = "7-day" if warm_start else "6-hour"
     url = f"{SWPC_BASE}/{role}/xrays-{window}.json"
-    try:
-        with urlopen(url, timeout=timeout) as response:
-            body = response.read(MAX_SWPC_BYTES + 1)
-            received = datetime.now(UTC)
-            modified = _last_modified(response.headers.get("Last-Modified"))
-    except (URLError, OSError) as error:
-        raise XRSError(f"Could not fetch {url}: {error}") from error
+    for attempt in range(retries + 1):
+        try:
+            with urlopen(url, timeout=timeout) as response:
+                body = response.read(MAX_SWPC_BYTES + 1)
+                received = datetime.now(UTC)
+                modified = _last_modified(response.headers.get("Last-Modified"))
+            break
+        except (URLError, OSError) as error:
+            if attempt == retries:
+                raise XRSError(f"Could not fetch {url}: {error}") from error
+            if backoff_seconds:
+                sleep(backoff_seconds * (attempt + 1))
     if len(body) > MAX_SWPC_BYTES:
         raise XRSError(f"SWPC response exceeds {MAX_SWPC_BYTES} bytes")
     return Capture(url, body, received, modified)
