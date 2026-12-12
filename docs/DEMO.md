@@ -1,5 +1,7 @@
 # HelioGuard judging demo
 
+For StarForge’s one-minute setup, six-minute presentation and demonstration, and three-minute Q&A, use the [Phase 5 run of show](team/INTEGRATION_PLAN.md#judging-run-of-show). The three-minute walkthrough below is the condensed offline path.
+
 ## Start offline on Windows
 
 1. Extract the entire HelioGuard-Windows-x64.zip. Keep the _internal directory beside HelioGuard.exe. Allow at least 500 MB free in the temporary directory.

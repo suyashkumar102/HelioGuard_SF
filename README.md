@@ -8,6 +8,12 @@ HelioGuard is a research prototype for forecasting at least one **new full-disk 
 
 [Try the replay](#try-a-real-forecast) · [Scientific evidence](#scientific-evidence) · [Setup and tests](#local-development) · [Documentation](#project-documents)
 
+## Phase 5 · QuartetOps
+
+Phase 5 starts from the recovered source at `1952adb917462fea749bd04c2aa1ed084b2b2175`. Suyash owns forecasting science and model evidence, Venkatesh owns NOAA acquisition and serving, Sidhesh owns the illustrative Home solar system, and Simra owns the remaining product experience and judging flow. All four workstreams have tasks that can start with the preserved evidence and scoped fixtures.
+
+The judging path uses two genuine offline forecasts and a separate live feed view. Phase 5 prioritizes measured forecast quality and warning burden, reliability of the live path, a single clearly labeled simulation clock, and fast access to scientific evidence. Feature promotion follows the integration checkpoints. [Phase 5 board](docs/team/TASK_BOARD.md) · [Ownership](docs/team/OWNERSHIP.md) · [Integration and judges’ walkthrough](docs/team/INTEGRATION_PLAN.md)
+
 ## Try a real forecast
 
 **Windows kit.** Extract the entire supplied ZIP, keep `_internal` beside `HelioGuard.exe` and launch the executable. Keep the console open. Allow at least 500 MB of free temporary space. The [offline guide](docs/DEMO.md) covers rehearsal, packaging and recovery.
@@ -108,12 +114,17 @@ Open the [interactive API documentation](http://127.0.0.1:8000/docs) once the se
 
 The default API configuration needs no credentials. For local overrides, copy [`.env.example`](.env.example) to `.env` in the repository root. Environment variables take precedence. `HELIOGUARD_FEATURE_WINDOWS_MINUTES` takes a JSON array of minutes.
 
-### Demo the integrated application
+### Run NOAA monitoring from source
 
 Run these commands from the repository root after the Python setup.
 
 ```powershell
-.\.venv\Scripts\python.exe -m helioguard.service.live
+.\.venv\Scripts\python.exe -m helioguard.service.live --poll-seconds 60
+```
+
+In a separate terminal, build the frontend and start the API against the default monitoring ledger.
+
+```powershell
 npm --prefix frontend ci
 npm --prefix frontend run build
 $env:HELIOGUARD_WEB_ROOT = "frontend/dist"
@@ -121,7 +132,11 @@ $env:HELIOGUARD_REPLAY_CONTEXT_HOURS = "168"
 .\.venv\Scripts\python.exe -m uvicorn helioguard.api:app --host 127.0.0.1 --port 8000
 ```
 
-Open [Live monitoring](http://127.0.0.1:8000/live). Keep live observations current by running the collector with `--poll-seconds 60` in a separate terminal. Use `live-goes-xrs-v0` in Verification or open history from the Live page. The archive has its own import command and demonstrated replay window. [Dashboard setup and browser test](frontend/README.md) · [Reproduce the archive](docs/GOES_ARCHIVE_DEVELOPMENT.md#reproduce-and-inspect)
+This default workflow records observations and monitoring attempts as `live-goes-xrs-v0`. Open history from the Live page. [Live monitoring](http://127.0.0.1:8000/live) · [Dashboard setup and browser test](frontend/README.md) · [Reproduce the archive](docs/GOES_ARCHIVE_DEVELOPMENT.md#reproduce-and-inspect)
+
+### Run experimental GOES-18 forecasts
+
+Use the separate ledger and exact pins for the parent manifest, model JSON and source compatibility report. Start the collector in experimental mode and point the API at the same experimental ledger. The collector checks current source, coverage, age, available features and quiet-window eligibility before issuing. Fresh installations can always use the offline replay. [Experimental launch commands](docs/EXPERIMENTAL_LIVE.md#run-the-online-workflow) · [Recovery pins](docs/team/INTEGRATION_PLAN.md#rollback-and-baseline)
 
 ### Data, model artifacts and tests
 
@@ -143,6 +158,8 @@ Suyash, Sidhesh, Venkatesh, and Simra developed the HelioGuard prototype before 
 
 Suyash worked on forecasting and integration. Sidhesh contributed GOES ingestion and the Cesium replay globe. Venkatesh contributed the API and SQLite forecast ledger. Simra contributed the dashboard.
 
+Record StarForge build contributions against the recovered baseline using the release commit, owner, evidence and acceptance outcome. The Phase 5 board documents planned work and the checks on the recovered prototype. [Attribution and release checklist](docs/team/INTEGRATION_PLAN.md#integration-checkpoints)
+
 ## Repository map
 
 | Path | Contents |
@@ -159,4 +176,5 @@ Suyash worked on forecasting and integration. Sidhesh contributed GOES ingestion
 | Project and demo | [Project scope](docs/PROJECT_SCOPE.md) · [Demonstration guide](docs/DEMO.md) |
 | System design | [Architecture](docs/ARCHITECTURE.md) · [Architecture decisions](docs/decisions/README.md) |
 | Forecasting and evidence | [Data and features](docs/DATA_AND_FEATURES.md) · [Forecast methods](docs/FORECAST_METHODS.md) · [Experiment log](docs/EXPERIMENT_LOG.md) |
+| Phase 5 collaboration | [Contracts](docs/team/CONTRACTS.md) · [Dependency handoffs](docs/team/DEPENDENCIES.md) · [Suyash](docs/team/prompts/PHASE5_SUYASH.md) · [Venkatesh](docs/team/prompts/PHASE5_VENKATESH.md) · [Sidhesh](docs/team/prompts/PHASE5_SIDHESH.md) · [Simra](docs/team/prompts/PHASE5_SIMRA.md) |
 | Attribution | [Third-party notices](THIRD_PARTY_NOTICES.md) |

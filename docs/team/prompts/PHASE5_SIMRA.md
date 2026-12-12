@@ -1,0 +1,52 @@
+# Phase 5 implementation brief · Simra
+
+Own the Home shell, typography, navigation, all dashboard and replay surfaces, accessibility and judging flow for QuartetOps. Start from `1952adb917462fea749bd04c2aa1ed084b2b2175` in your own checkout on `codex/phase5-simra-product`. Read [the board](../TASK_BOARD.md), [C2–C4](../CONTRACTS.md), [ownership](../OWNERSHIP.md) and [judge plan](../INTEGRATION_PLAN.md#judging-run-of-show). Use the tracked research archive with the real HTTP adapter as soon as possible. Use explicit fixture mode for deterministic waiting/error examples. Sidhesh owns landing scene internals. Suyash supplies scientific outputs and Venkatesh serves versioned HTTP records.
+
+For the 12-hour build, protect the two Home actions and guided replay first. Prioritize live state, evidence labels and study legibility using existing v0 responses. Use the existing preview and deterministic briefing in the rehearsal. [Release scope](../TASK_BOARD.md#12-hour-release-scope)
+
+## P5-U1
+
+**P0 · Refine Home, navigation and hero composition.** Home already has a Three.js scene and primary replay/study links. The full-bleed scene can compete with type and controls, and legacy code mixes scene lifecycle with feature-level presentation.
+
+- **Start and files.** `frontend/src/app/{App,routes,RouteLink}.tsx`, `app-shell.css`, `styles.css`, `frontend/src/tests/appShell.test.tsx`. Preserve Main and app navigation affordances, start typography and layout with existing scene or static background, and agree C4 with R1 before changing the shared mount.
+- **Implement.** Keep **Explore a real forecast** → `/replay` and **See study results** → `/verification` immediately discoverable. Keep the dark palette, quiet type hierarchy, strong focus and a local scrim where needed for bright Sun overlap. Coordinate hero safe area and tablet/mobile composition with Sidhesh. Clarify illustrative context near the canvas without conflating the real UTC clock, simulation elapsed time and NOAA content. Leave playback, camera and scene HUD interaction to R1–R4. Preserve direct routes, back/forward, deep-link navigation and scroll restoration behavior expected by tests.
+- **Test and accept.** At 390×844, desktop and judging resolution verify both actions, legibility throughout scene motion, keyboard order, visible focus, reduced motion and WebGL-free fallback. Target 4.5:1 normal body text contrast and 3:1 large text/control boundaries where applicable. Run app-shell tests across route changes. Include two viewport captures with actual renderer.
+- **Handoff.** Send safe-area and responsive decisions to R4, screenshots and measured setup to B5/U4. **Judging ·** Design and UX, Prototype functionality, Presentation.
+
+## P5-U2
+
+**P0 · Make live evidence understandable as a forecast or abstention.** `LiveView` already shows available/degraded/empty states and time-series data. Users must distinguish poll time, sample freshness, issue time, forecast validity and historical calibration.
+
+- **Start and files.** `features/live/{LiveView.tsx,chart.ts}`, `useAbortableRequest.ts`, `api/{types/contracts.ts,http.ts,parser.ts}` with B2 review, `tests/liveView.test.tsx`, and `tests/api/`. Start on current HTTP and labeled fixtures, add richer fields only after B1/B2 handoff. [NOAA channel definitions](https://www.spaceweather.gov/products/goes-x-ray-flux)
+- **Implement.** Give the probability, exactly named next-24-hour onset horizon, GOES-18 source and support state a clear reading order. Show baseline beside the score when supplied. Label experimental and age of last issue during polling; preserve valid 0%, loading, stale/reconnecting, unsupported source, missing artifact, inadequate coverage and no-issue states. Plot both bands in log W/m² with explicit gaps, observation and availability UTC, bands/coverage, scope and stable zoom/window controls. Use the existing 15 min/1 h/6 h/24 h/72 h feature references and request only server-supported chart data. A rolling chart viewport describes measurements and should name its timescale. Keep stale snapshots timestamped and visually distinct.
+- **Test and accept.** Check all states via named API fixtures and at least one real NOAA-backed response or genuine abstention from B1. Cover delayed, out-of-order, malformed, empty and zero responses, source switches, gaps and narrow chart width. Use keyboard accessible alternatives and verify no derived values absent from the API are shown as forecasts.
+- **Handoff.** Give B2 failing contract cases, U4 screenshot/toast labels and Suyash an evidence-placement review. **Judging ·** Prototype functionality, Impact, Design and UX.
+
+## P5-U3
+
+**P0 · Explain signed contributions, historical calibration and first onsets.** `ExplainabilityView` and `ResearchEvidence` show useful driver and reliability data. Reliability precision and quiet reachability are easy to overread.
+
+- **Start and files.** `features/explainability/ExplainabilityView.tsx`, `features/verification/{ResearchEvidence,VerificationView}.tsx`, `features/detail/FeatureDetailPage.tsx`, `tests/hgU04.test.tsx`, and parser tests. Use frozen archive summaries now. M4/B2 gate any new metrics. [Results and limitations](../../RETROSPECTIVE_RESULTS.md)
+- **Implement.** Use signed grouped contributions on server-declared raw log odds/margin, with base, final raw scale and sensible accessible labels. Keep calibrated percentage and historical bin frequency separate. Plot diagonal, sample count, observed frequency, mean predicted and weekly uncertainty when supplied. Label sparse/empty bins and audit period. Explain 72 h quiet protocol, reachable vs total vs censored, false episodes and lead, with 24/48 h sensitivity marked separately if served. Keep known 0/4 primary reachable and support context visible in the pinned study. Link run/split evidence and avoid presenting driver association as a cause.
+- **Test and accept.** Confirm sign, ordering and scale with audited responses. Render sparse or missing bounds without invented numbers. Verify keyboard/table alternatives and narrow layout. Use the 79.2% case and verify historical reliability is never shown as a per-forecast confidence percentage.
+- **Handoff.** Ask Suyash to review exact denominators and claims, and give U4 a concise study walkthrough. **Judging ·** Innovation, Impact, Design and UX.
+
+## P5-U4
+
+**P0 · Make replay, warning preview and verification the six-minute backbone.** Two genuine historical cases, a cursor-gated reveal, a globe/fallback, history and preview already exist. Their state and metric labels determine whether a judge can follow the story under time pressure.
+
+- **Start and files.** `features/replay/{CaseReplay,ReplayView,ReplayTimeline,EarthDaylight}.tsx`, `features/verification/{WarningPreview,VerificationView}.tsx`, `frontend/src/api/replay.ts`, `frontend/scripts/demo-smoke.mjs` and `docs/DEMO.md`. Work from real case data and the existing preview and no-report states. B3 handles new alert records, B5 packages. [Judge plan](../INTEGRATION_PLAN.md#judging-run-of-show)
+- **Implement.** Clarify issue, horizon and maturity controls with visible focus and an unobtrusive status. Keep explicit reveal after mature clock and remove outcomes and briefing result on rewind. Keep 7 August model 79.2% vs persistence 69.8%, M3.9, and 2 August model 29.0% vs 33.5%, M2.9. Mark curated historical examples. Enhance policy sliders/controls with ordered previews, units, covered-day warning hours, recall, false episodes, leads and frozen evidence source. Keep read-only preview independent of policy execution. Show forecast history in accessible chronological rows with gaps, issue/evidence times, versions and pending/unverifiable/revised outcomes. Retain the UTC globe and 2D fallback with correct daylight context. Prepare a timed route with live-first optional insert and a full offline path.
+- **Test and accept.** Use direct API checks for gated scores, keyboard replay, case toggle, rewind, old-request suppression and both map modes offline. Run browser smoke on the extracted candidate. Verify warning sliders leave recorded policy untouched, no hidden outcomes on clock rewind, and the whole judged demo under six minutes with a one-minute setup and three-minute Q&A rehearsal.
+- **Handoff.** Share exact clicks and time budget, screenshot/evidence deck cues and failure recovery with all owners. Suyash checks attribution and claims, B5 checks portable start visibility. **Judging ·** Prototype functionality, Impact, Presentation, Teamwork and questions, Time management.
+
+## P5-U5
+
+**P1 · Make a grounded briefing intelligible and evaluate usefulness.** The existing Case briefing can use local facts and scoped caveats offline. There is no qualified adapted model. Good UI is available with the deterministic path.
+
+- **Start and files.** `features/replay/CaseTools.tsx`, `api/{http.ts,types/contracts.ts}`, `tests/replayView.test.tsx` and owner smoke assertions. Give M5/B4 a C3 rubric immediately. [Briefing evidence](../../EXPERIMENTAL_LIVE.md#adaption-evidence-and-authorization)
+- **Implement.** Use the API’s bounded drivers, baseline, quality and outcome intents. Keep cohort reliability in the study view and link to it when useful. Keep mandatory caveats readable, preserve server output provenance, identify local rules, and show pending/missing/timeout/fallback clearly. Separate presentation of any accepted adapted source from the model issuing forecast probabilities. Build a blind reviewer rubric for answer usefulness, numeric fidelity, caveat completeness and action clarity. Use separately reserved storm groups when available.
+- **Test and accept.** Exercise empty and failed provider, deterministic offline, valid plan if enabled, ungated response rejection through B4, and no outcome visibility before reveal or after rewind. Complete rubric and reviewer handoff even if training cannot proceed. Show a trained-provider label only after accepted evidence and parser review.
+- **Handoff.** Give M5 the rubric and blinded review feedback, B4 exact provenance copy and payload tests, and U4 the usable briefing path. **Judging ·** Innovation, Impact, Design and UX.
+
+Hand off each card with changed files, source/fixture used, screenshots, test commands and results, limitations and a brief rollback note. Capture what improved during the event using the common baseline and release commit.

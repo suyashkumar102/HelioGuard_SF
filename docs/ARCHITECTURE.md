@@ -6,13 +6,33 @@ Three distinct paths share issue IDs, UTC clocks and versioned evidence. The dep
 
 | Path | Implemented flow | Planned change and stop condition |
 | --- | --- | --- |
-| Research | Locked NOAA XRS + SWPC editions → `data/edition_study.py` → `features/temporal.py` → `evaluation/campaign.py` → `models/research_bundle.py` → `service/research.py`. Fit, selection, calibration, decision and development audit are time ordered. | Compare forward folds and new transition cohorts in separate run directories. Leave the selected model, audit predictions and H1 2026 seal intact. |
+| Research | Locked NOAA XRS + SWPC editions → `data/edition_study.py` → `features/temporal.py` → `evaluation/campaign.py` → `models/research_bundle.py` → `service/research.py`. Fit, selection, calibration, decision and development audit are time ordered. | Start from saved forward folds. Reserve independent transition support and publish candidate comparisons to fresh run directories. Keep the audited model available and the H1 2026 test sealed. |
 | Demonstration | `scripts/export_replay.py` packages a verified SQLite subset. `service/cases.py` reads the digest-checked `demo/research.xz`. `api.py` returns a pinned case with matched XRS persistence. React `CaseReplay.tsx` advances the cursor and synchronizes `EarthDaylight.tsx` or the 2D fallback. | Keep both cases available without credentials, model loading or internet. Only explicit scored review after the server gate may reveal an event. A rewind clears results. |
 | Online | `service/live.py` collects SWPC receipts each minute and issues at most once per UTC hour. `models/live_transfer.py` binds a separate experimental identity to the pinned archive model and its GOES-18 transfer report. The issuer checks causal receipt, source, coverage, age, feature availability and recent strong activity. `service/prospective.py` can attach settled daily outcomes at measured receipt clocks. | Continue collecting prospective outcomes. Test active-regime agreement before expanding eligibility. The experimental path never produces advisories. |
 
 The service layer owns every visibility decision. The client may narrow the view. An issue-time explanation attributes raw log odds. Historical reliability and verification are separate evidence with their own availability. The local briefing filters allowed facts before deterministic rendering. The briefing has no write path to features, probabilities, outcomes or policy.
 
 Paths above are relative to `src/helioguard/` for Python packages and the repository root for scripts. [Forecast methods](FORECAST_METHODS.md) · [Data and feature design](DATA_AND_FEATURES.md).
+
+## Phase 5 integration boundaries
+
+```mermaid
+flowchart LR
+    NOAA["NOAA receipts and archive editions"] --> Receipt["Venkatesh · receipt capture and cutoffs"]
+    Receipt --> Model["Suyash · causal features and versioned model"]
+    Model --> Issuer["Venkatesh · source-compatible issuance or abstention"]
+    Receipt --> Verify["Mature event verification and revisions"]
+    Issuer --> API["SQLite ledger and FastAPI v0"]
+    Verify --> API
+    Replay["Pinned offline replay and development evidence"] --> API
+    Briefing["Scoped briefing fact selection and validation"] --> API
+    API --> Product["Simra · forecast, replay and study views"]
+    Scene["Sidhesh · local simulation clock and Three.js"] --> Home["Simra · Home shell and navigation"]
+```
+
+The planned scene uses an illustrative clock for solar eruptions, CME-like ripples and magnetosphere behavior. Pause and the 1x, 10x and 100x controls operate on that clock. Forecast horizons, receipt clocks, and replay maturity come from the service. The Home shell mounts the scene as a distinct component and controls page layout. The replay daylight globe stays in the product workstream.
+
+Suyash hands Venkatesh immutable model and evidence packages. Venkatesh manages compatibility checks, scheduled writes, prospective verification and read contracts. Keep previewed thresholds read-only. A decision-approved internal alert path records scoped episodes, with public delivery disabled. The local briefing remains available offline. A future Adaption plan can enter through the evidence validator after rights, blind evaluation and authorization gates. [Owner files](team/OWNERSHIP.md) · [Contract samples and invariants](team/CONTRACTS.md) · [Checkpoints and rollback](team/INTEGRATION_PLAN.md)
 
 ## Original design and trade-offs
 
@@ -85,7 +105,7 @@ sequenceDiagram
 
 The API adapter validates record fields and response semantics against its schemas. The server enforces timestamp and visibility constraints before returning evidence. [Frontend API contracts](../frontend/src/api/types/contracts.ts) · [Server API](../src/helioguard/api.py).
 
-Keep the existing liveness, info and status endpoints. Candidate additions are `GET /api/v1/observations?start=&end=`, `GET /api/v1/forecasts/latest`, `GET /api/v1/forecasts?cursor=`, `GET /api/v1/replays/{id}?as_of=`, and `GET /api/v1/verification/{run_id}`. Paginate history, cap chart time ranges, and return latest source timestamps and run provenance for cache-key and staleness checks. A successful status response may describe an unavailable forecast. Reserve service errors for actual request or infrastructure failures. Browser polling with cancellation and controlled backoff is enough initially. Reconsider SSE only if polling demonstrably limits the experience.
+The existing read surface includes liveness, info and status, plus `/observations`, `/forecasts`, `/forecasts/latest`, `/live-history/{run_id}`, `/cases/{slug}`, `/cases/{slug}/briefing`, `/replays/{run_id}`, `/verification/{run_id}`, and `/warning-preview` under `/api/v1`. The API owns evidence visibility and uses no-store responses for API reads. Bound history queries and chart windows, and keep server-defined source timestamps and provenance through polling. A successful response can describe an unavailable forecast. Browser polling with cancellation and controlled backoff remains the release path. Review wire changes with both the server and Zod contract owners.
 
 ## Proposed record contracts
 
@@ -113,17 +133,6 @@ An unavailable or stale state becomes an observation-quality flag separate from 
 
 The React/TypeScript views use bounded chart windows, show gaps, cancel stale requests, and expose the last successful update. Replay actions use keyboard-accessible controls. [Dashboard setup](../frontend/README.md).
 
-## Scaffold and candidate stack
+## Runtime and research dependencies
 
-The current scaffold uses FastAPI for process health, project information, and scientific status. Python with pandas, NumPy and scikit-learn is the initial modeling direction. Add LightGBM and SHAP only for the validated tree branch. The proposed record contracts above are inputs to integration tests and data feasibility review.
-
-| Path | Intended responsibility |
-| --- | --- |
-| `docs/` | Project foundation, evidence logs, and decision records |
-| `src/helioguard/api.py` | HTTP endpoints and application initialization |
-| `src/helioguard/config.py` | Typed environment settings and provisional temporal defaults |
-| `src/helioguard/` component directories | Integration notes for data, features, models, calibration, explainability, evaluation, and inference |
-| `tests/` | API and configuration smoke tests. Add data contract, leakage, and replay checks as those paths become executable. |
-| `frontend/` | Integration notes for the proposed dashboard |
-| `configs/` (future) | Reproducible source, split, model, and threshold settings |
-| `data/` and `artifacts/` | Local generated inputs, outputs, and model bundles |
+FastAPI and SQLite carry the runtime API and ledger. The portable research model uses fitted parameters in JSON. NumPy, SciPy, scikit-learn, LightGBM and XGBoost support optional research. React and Zod drive the dashboard, with Three.js and Cesium in separate lazy visual paths. Use the current lockfile and offline static assets for a release. [Runtime dependencies](../pyproject.toml) · [Frontend dependencies](../frontend/package.json) · [Phase 5 workstreams](team/TASK_BOARD.md)
