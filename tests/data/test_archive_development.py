@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
+import io
 
 from helioguard.data import acquire
 from helioguard.data.archive_development import _verification_reason
@@ -22,6 +23,26 @@ def test_restore_checks_original_digest_before_writing(tmp_path, monkeypatch):
     monkeypatch.setattr(acquire, "fetch_capture", lambda url: Capture(url, expected, capture.received_at_utc))
     assert acquire.restore([entry], tmp_path) == []
     assert path.read_bytes() == expected
+
+
+def test_capture_fetch_retries_transient_event_feed(monkeypatch):
+    calls = 0
+
+    class Response(io.BytesIO):
+        headers = {}
+
+    def flaky_open(request, timeout):
+        nonlocal calls
+        calls += 1
+        if calls < 3:
+            raise OSError("temporary outage")
+        return Response(b"event feed")
+
+    monkeypatch.setattr(acquire, "urlopen", flaky_open)
+    monkeypatch.setattr(acquire, "sleep", lambda seconds: None)
+    result = acquire.fetch_capture("https://noaa.example/events", timeout=2, retries=2, backoff_seconds=.25)
+
+    assert result.body == b"event feed" and calls == 3
 
 
 def test_preserved_bulletin_uses_edition_clock_and_marks_history_unknown():
