@@ -2,6 +2,10 @@
 
 The forward-fold, reliability and quiet-period experiments below use previously examined development data. The sealed final test was excluded.
 
+### Phase 5 feature-block comparison
+
+On 12 December 2026, the 18-feature core raw model scored 0.181544 Brier and 0.535067 log loss, against 0.181364 and 0.534073 for compact raw, on 7,680 matched development hours. The paired weekly Brier delta was +0.000180, with a 95% interval from −0.001426 to +0.001827. Core won three of four folds and missed the pooled follow-up gate. Retain the shipped compact sigmoid with its existing research and experimental scope. The warning preview reproduced exactly. Independent quiet-event support and briefing training eligibility remain pending. [Frozen design, results and scientific handoff](team/PHASE5_SCIENCE_HANDOFF.md)
+
 ### Model and reliability findings
 
 Use expanding training from 15 September 2022 UTC, followed by 3 months of selection, 6 of calibration, 3 of decision and 3 of evaluation. The input grid stops before H1 2026. Each role requires the 24 h horizon plus 73 h to finish strictly before the boundary and the label to mature before it. Fit preprocessing on training rows, refit on train plus selection, learn maps on calibration alone and freeze choices on decision. The August–December 2025 audit is regression-only. Scores below evaluate refits of each recipe on the same 7,680 hours (4,632 positive, 650 distinct onsets), from 8,372 eligible attempts and 8,128 issued scores. No class balancing.

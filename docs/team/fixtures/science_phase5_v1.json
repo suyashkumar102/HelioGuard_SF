@@ -1,0 +1,127 @@
+{
+  "schema_version": "0",
+  "fixture_only": true,
+  "scope": "integration_samples",
+  "provenance": {
+    "source": "saved_receipt_replay",
+    "original_forecast_id": "fcst_232e41fb664340f99828fc2caef533bc",
+    "snapshot_sha256": "4fe8e17b97c45289763e15f8ad9b2e7b66c59f1dece5c5a16aa2f780a383aa94"
+  },
+  "archived_latest": {
+    "empty_reason": null,
+    "forecast": {
+      "applicability": {
+        "imputed_features": [],
+        "outside_training_p01_p99": [
+          "peak_1h",
+          "peak_72h"
+        ],
+        "scope": "experimental_live"
+      },
+      "availability": "degraded",
+      "baseline": {
+        "method": "xrs_persistence",
+        "probability": 0.3350182299605934
+      },
+      "bundle_id": "goes18-research-4e5f108087050724-history_logit-swpc-7383b0cae4b5",
+      "calibration_state": "validated",
+      "experimental_compatibility_sha256": "7383b0cae4b51886129f16613cd8494337ff0f32616c22235bb478392ed272ff",
+      "explanation": {
+        "base_value": 0.24111561565765494,
+        "contributions": [
+          {
+            "feature_group": "background",
+            "value": -1.6676808205026237
+          },
+          {
+            "feature_group": "recent activity",
+            "value": -1.1760708235540587
+          }
+        ],
+        "output_value": -2.6026360283990275,
+        "scale": "log_odds"
+      },
+      "forecast_id": "fixture-phase5-saved-noaa",
+      "horizon_end_utc": "2026-12-12T17:24:30.709976Z",
+      "input_cutoff_utc": "2026-12-11T17:24:30.709976Z",
+      "issue_id": "live-goes18-experimental-v1:2026-12-11T17:00:00Z",
+      "issued_at_utc": "2026-12-11T17:24:30.709976Z",
+      "mode": "live",
+      "nominal_issue_at_utc": "2026-12-11T17:00:00Z",
+      "policy_id": null,
+      "probability": 0.09196678493394202,
+      "quality": {
+        "coverage_by_band": {
+          "xrs_a": 0.0,
+          "xrs_b": 1.0
+        },
+        "latest_age_minutes": 4.511832933333333,
+        "latest_sample_at_utc": "2026-12-11T17:19:00Z",
+        "longest_gap_by_band": null,
+        "reasons": [
+          "partial_coverage"
+        ],
+        "source": [
+          "noaa-swpc-goes-xrs-json",
+          "GOES-18"
+        ],
+        "source_changed": false,
+        "state": "degraded"
+      },
+      "reason": "partial_coverage",
+      "risk_level": null,
+      "run_id": "live-goes18-experimental-v1",
+      "snapshot_id": "sha256:904caecc2d809437ac7b5d4ef94b6e5728991918fe6958844b5b166aa28b2eeb",
+      "target_id": "goes_m1_onset_24h"
+    },
+    "schema_version": "0"
+  },
+  "abstention": {
+    "fixture_only": true,
+    "mutation": "omit floor_72h from archived feature row",
+    "response": {
+      "empty_reason": null,
+      "forecast": {
+        "availability": "unavailable",
+        "baseline": null,
+        "bundle_id": null,
+        "calibration_state": null,
+        "experimental_compatibility_sha256": "7383b0cae4b51886129f16613cd8494337ff0f32616c22235bb478392ed272ff",
+        "explanation": null,
+        "forecast_id": "fixture-phase5-abstention",
+        "horizon_end_utc": "2026-12-12T17:24:30.709976Z",
+        "input_cutoff_utc": "2026-12-11T17:24:30.709976Z",
+        "issue_id": "live-goes18-experimental-v1:2026-12-11T17:00:00Z",
+        "issued_at_utc": "2026-12-11T17:24:30.709976Z",
+        "mode": "live",
+        "nominal_issue_at_utc": "2026-12-11T17:00:00Z",
+        "policy_id": null,
+        "probability": null,
+        "quality": {
+          "coverage_by_band": {
+            "xrs_a": 0.0,
+            "xrs_b": 1.0
+          },
+          "latest_age_minutes": 4.511832933333333,
+          "latest_sample_at_utc": "2026-12-11T17:19:00Z",
+          "longest_gap_by_band": null,
+          "reasons": [
+            "partial_coverage"
+          ],
+          "source": [
+            "noaa-swpc-goes-xrs-json",
+            "GOES-18"
+          ],
+          "source_changed": false,
+          "state": "degraded"
+        },
+        "reason": "missing_model_inputs",
+        "risk_level": null,
+        "run_id": "fixture-phase5-missing-input",
+        "snapshot_id": "sha256:904caecc2d809437ac7b5d4ef94b6e5728991918fe6958844b5b166aa28b2eeb",
+        "target_id": "goes_m1_onset_24h"
+      },
+      "schema_version": "0"
+    }
+  }
+}

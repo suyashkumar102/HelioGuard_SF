@@ -1,0 +1,22 @@
+{
+  "protocol": "phase5-causal-block-v1",
+  "parent_protocol_sha256": "e924e9bd67fb2fbe9e88caa216ffcf28f684fd683a113a01e3954fa618e15a3e",
+  "scope": "exploratory_development",
+  "target": "goes_m1_onset_24h",
+  "models": ["history_logit", "core_logit", "full_logit"],
+  "primary": {
+    "candidate": "core_logit.identity",
+    "reference": "history_logit.identity"
+  },
+  "shipped_recipe": "history_logit.sigmoid",
+  "other_controls": ["climatology", "xrs_persistence", "full_logit.identity"],
+  "diagnostic_threshold": 0.35,
+  "minimum_brier_improvement": 0.002,
+  "minimum_winning_folds": 3,
+  "confirmation": {
+    "independent_evidence_reserved": false,
+    "minimum_independent_storms_for_quiet_recall": 97,
+    "approved_warning_budget": null,
+    "promotion": false
+  }
+}
