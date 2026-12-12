@@ -23,8 +23,8 @@ const details: Record<DetailRoute, {
 }> = {
   live: {
     number: "01",
-    title: "Live NOAA monitoring",
-    description: "GOES X-ray measurements and their latest recorded arrival time.",
+    title: "Know the Sun, 24 hours ahead",
+    description: "A 24-hour forecast of M-class or stronger solar flares from NOAA GOES X-ray observations.",
   },
   explainability: {
     number: "02",
@@ -76,7 +76,7 @@ export default function FeatureDetailPage({ route, adapter, onNavigate }: Featur
         <RouteLink to="home" onNavigate={onNavigate} className="detail-back-link">
           <span aria-hidden="true">←</span> Main page
         </RouteLink>
-        {!isExplainability && <p className="detail-kicker">FEATURE {detail.number} / 05</p>}
+        {!isExplainability && route !== "live" && <p className="detail-kicker">FEATURE {detail.number} / 05</p>}
         <h1 id="feature-detail-title" tabIndex={-1}>{detail.title}</h1>
         <p className="detail-description">{detail.description}</p>
       </header>

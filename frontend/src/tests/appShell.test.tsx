@@ -41,7 +41,7 @@ describe("HelioGuard page routing", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("link", { name: "Open Live NOAA monitoring" }));
     expect(window.location.pathname).toBe("/live");
-    expect(await screen.findByRole("heading", { name: "Live NOAA monitoring" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Know the Sun, 24 hours ahead" })).toBeInTheDocument();
     expect(screen.getByText("SYNTHETIC FIXTURE")).toBeInTheDocument();
     expect(document.querySelector(".landing-shell")).toHaveAttribute("hidden");
     expect(document.querySelectorAll(".cursor-dot, .cursor-ring")).toHaveLength(2);

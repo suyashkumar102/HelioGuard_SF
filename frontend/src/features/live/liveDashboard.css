@@ -1,0 +1,42 @@
+.feature-detail[data-feature="live"] {
+  --line: #e4c59a40; --panel: linear-gradient(135deg,#211c19ed,#0e0e10f5); --ink: #f6ede0;
+  color: var(--ink); background: #0d0d0f; gap: 1rem;
+  padding: 5.6rem clamp(1rem,5.5vw,6rem) 2rem;
+}
+[data-feature="live"] .feature-detail-backdrop--artwork img { width: min(70%, 62rem); height: min(60vh,36rem); object-position: 50% 40%; opacity: .85; }
+[data-feature="live"] .feature-detail-shade { background: linear-gradient(90deg,#100f10 14%,transparent 88%),linear-gradient(0deg,#0d0d0f 37%,transparent 98%) !important; }
+[data-feature="live"] .feature-detail-heading, [data-feature="live"] .feature-detail-content { width: min(100%, 1400px); }
+[data-feature="live"] .feature-detail-heading h1 { font-size: clamp(2.25rem,4vw,4rem); }
+[data-feature="live"] .detail-back-link { margin: 0; }
+[data-feature="live"] .feature-detail-content { padding: 0; background: transparent; border: 0; backdrop-filter: none; box-shadow: none; }
+.live-monitor .live-primary-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
+.live-monitor .live-probability-card { flex: 1.5 1 15rem; padding: .6rem 0; border: 0; background: none; }
+.live-monitor .live-probability { font: 400 clamp(3.3rem,5.2vw,5.7rem)/1.08 var(--font-display); color: #ffbe64; }
+.odds { font: italic 1rem/1.4 var(--font-display); color: #f7dcb7; }
+.reference-stat { flex: 1 1 8rem; border-left: 1px solid var(--line); padding-left: 1rem; display: grid; gap: .3rem; }
+.reference-stat span,.trust-panel h2,.meaning-strip strong { font: 600 .75rem/1.45 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; }
+.reference-stat strong { font: 400 clamp(1.65rem,2.6vw,2.9rem)/1.2 var(--font-display); color: #ffcf92; }
+.live-analysis { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); gap: 1rem; }
+.flux-panel,.driver-panel,.trust-panel,.provenance-fold { padding: clamp(1rem,1.8vw,1.6rem); border: 1px solid var(--line); border-radius: .65rem; background: var(--panel); min-width: 0; }
+.trust-panel { flex: 1.4 1 16rem; }
+.trust-panel p { margin: .65rem 0 .3rem; }
+.live-analysis h2,.meaning-strip h2,.live-monitor .live-experimental-section h3 { font: 400 clamp(1.4rem,2.2vw,2.15rem)/1.2 var(--font-display); margin: 0 0 .5rem; }
+.live-analysis p,.meaning-strip p,.reference-stat small,.trust-panel small { color: #d2c7bb; font-size: .9rem; line-height: 1.5; }
+.flux-controls,.flux-summary { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; margin: .8rem 0 .35rem; }
+.flux-plot { height: clamp(210px,23vw,290px); }
+.flux-summary,.sample-values,.live-analysis .window-note { font-size: .76rem; color: #cec4b8; }
+.window-note { margin: .35rem 0 .8rem; }
+.sample-values summary,.provenance-fold summary { cursor: pointer; }
+.driver-panel ul { list-style: none; margin: 1.35rem 0; padding: 0; }
+.driver-panel li { display: grid; grid-template-columns: 1fr auto; gap: .5rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+.driver-panel li b { color: #f6c282; font-family: var(--font-mono); }
+.driver-panel li i { height: 5px; grid-column: 1/-1; border-radius: 4px; background: linear-gradient(90deg,#a96025,#ffca78); }
+.driver-panel a { display: inline-block; margin-top: .85rem; color: #f9c785; }
+.meaning-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; border-block: 1px solid var(--line); padding: 1.2rem 0; }
+.meaning-strip div { border-left: 1px solid var(--line); padding-left: 1rem; }
+.meaning-strip p { margin-top: .4rem; }
+.live-monitor .live-experimental-section { border: none; background: none; padding: .6rem 0; }
+.provenance-fold .live-provenance-card { margin: 1rem 0; }
+.live-status-row:empty { display: none; }
+@media(max-width:800px) { .live-analysis { grid-template-columns: 1fr; } .meaning-strip { grid-template-columns: 1fr 1fr; } }
+@media(max-width:520px) { .feature-detail[data-feature="live"] { padding-top: 6.4rem; } .live-monitor .live-primary-grid { gap: .8rem; } .trust-panel,.live-monitor .live-probability-card { flex-basis: 100%; } .meaning-strip { grid-template-columns: 1fr; } }

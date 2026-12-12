@@ -1,8 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { ApiAdapter } from "../../api/adapter";
 import type { LiveHistory, Observations, Observation } from "../../api/types/contracts";
 import { useAbortableRequest } from "../../hooks/useAbortableRequest";
 import { isUsableFlux, selectObservationRevisions, sourceSwitches, splitAtMissingIntervals, validBandPoints } from "./chart";
+
+import "./liveDashboard.css";
+
+const InteractiveFlux = lazy(() => import("./InteractiveFlux"));
 
 interface LiveViewProps {
   adapter: ApiAdapter;
@@ -145,29 +149,17 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
     if (experimental) void history.run();
   };
 
+  const probability = unavailable ? null : record?.probability;
+  const baseline = record?.baseline;
+  const difference = probability != null && baseline ? (probability - baseline.probability) * 100 : null;
+  const drivers = [...(record?.explanation?.contributions ?? [])].sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+  const largest = drivers[0];
+  const names: Record<string, string> = { background: "Background X-ray level", "recent activity": "Recent solar activity" };
+  const driverName = (name: string) => names[name] ?? name.replaceAll("_", " ");
+
   return (
     <section className="live-monitor" aria-label="Live solar monitoring">
-      <header className="live-monitor-header">
-        <div>
-          <span className="live-kicker">{experimental ? "EXPERIMENTAL LIVE FORECASTING · UTC" : "LIVE MONITORING · UTC"}</span>
-          <p className="live-target">
-            Probability of a new M1.0+ solar flare onset within the next 24 hours.
-          </p>
-          {experimental && <p className="live-muted">Issued hourly from current GOES-18 readings. Prospective performance is unvalidated. Public warnings are disabled.</p>}
-        </div>
-        <div className="live-header-actions">
-          {adapter.mode === "fixture" && <span className="live-fixture-tag">SYNTHETIC FIXTURE</span>}
-          <label className="live-window-label">Observation window
-            <select value={minutes} onChange={(event) => setMinutes(Number(event.target.value))}>
-              {windows.map(([duration, label]) => <option key={duration} value={duration}>{label}</option>)}
-            </select>
-          </label>
-          <button type="button" className="live-refresh" onClick={refresh} disabled={latest.status === "loading" && observationResult.status === "loading"}>
-            Refresh
-          </button>
-        </div>
-      </header>
-
+      {adapter.mode === "fixture" && <span className="live-fixture-tag">SYNTHETIC FIXTURE</span>}
       <div className="live-status-row" aria-live="polite">
         {latest.status === "loading" && !record && <span className="live-state">Loading latest forecast…</span>}
         {latest.status === "loading" && record && <span className="live-state">Refreshing forecast…</span>}
@@ -217,16 +209,50 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
                 : `24-hour onset probability issued ${formatUtc(record.issued_at_utc)}.`}
           </p>
           </>}
-          {record?.baseline && (
-            <p className="live-baseline">
-              Named baseline: <strong>{record.baseline.method}</strong> · {percentage(record.baseline.probability)}
-            </p>
-          )}
-          {record?.calibration_state && (
-            <p className="live-calibration">Calibration state: <strong>{experimental ? "Historical sigmoid calibration" : record.calibration_state}</strong></p>
-          )}
+          {probability != null && probability > 0 && probability <= .5 && <p className="odds">About 1 in {Math.round(1 / probability).toLocaleString()} under comparable conditions</p>}
         </article>
-
+        {baseline && <div className="reference-stat"><span>Reference forecast</span><strong>{percentage(baseline.probability)}</strong><small>{baseline.method === "xrs_persistence" ? "Persistence based on the previous day’s X-rays" : baseline.method.replaceAll("_", " ")}</small></div>}
+        {difference != null && <div className="reference-stat"><span>Difference</span><strong>{difference > 0 ? "+" : ""}{difference.toFixed(1)} pp</strong><small>Percentage points vs. reference</small></div>}
+        <section className="trust-panel"><h2>Forecast trust</h2><p>{unavailable ? "Forecast withheld" : degraded ? "Limited by input quality" : record ? "Input quality" : "Awaiting forecast"}{record?.quality && <> · {record.quality.state}</>}</p>
+          {experimental && <small>Experimental forecast · Prospective validation pending · Public warnings disabled</small>}
+        </section>
+      </div>
+      <div className="live-analysis">
+        <section className="flux-panel"><h2>GOES X-ray flux</h2><p>Solar X-ray brightness over time · W/m² · logarithmic scale</p>
+          <div className="flux-controls">
+          <label className="live-window-label">Observation window
+            <select value={minutes} onChange={(event) => setMinutes(Number(event.target.value))}>
+              {windows.map(([duration, label]) => <option key={duration} value={duration}>{label}</option>)}
+            </select>
+          </label>
+          <button type="button" className="live-refresh" onClick={refresh} disabled={latest.status === "loading" && observationResult.status === "loading"}>
+            Refresh
+          </button>
+          </div>
+          <p className="window-note">This window changes the observations below. Each issued forecast covers 24 hours.</p>
+          <Suspense fallback={<p>Loading chart…</p>}><InteractiveFlux observations={observations} loading={observationResult.status === "loading"} /></Suspense>
+        </section>
+        <section className="driver-panel"><h2>Why this forecast?</h2>
+          {largest && probability != null ? <>
+            <p>Inputs ranked by their effect on the model’s score before calibration.</p>
+            <ul>{drivers.map(d => <li key={d.feature_group}><span>{driverName(d.feature_group)}</span><b>{d.value > 0 ? "+" : ""}{d.value.toFixed(3)}</b>
+              <i aria-hidden="true" style={{width: Math.abs(d.value) / (Math.abs(largest.value) || 1) * 100 + "%"}} /></li>)}</ul>
+            <p>{largest.value === 0 ? "The recorded inputs had no effect on the score." : <><strong>{driverName(largest.feature_group)}</strong> had the largest effect and {largest.value < 0 ? "lowered" : "raised"} the score.</>}</p>
+            {!!record?.applicability?.outside_training_p01_p99.length && <p className="range-note">Some readings fell outside the model’s usual training range. See scientific provenance below.</p>}
+            <a href="/explainability">Explore the explanation →</a></> : <p>An issued probability and recorded model contributions are needed to explain the forecast.</p>}
+        </section>
+      </div>
+      <section className="meaning-strip"><h2>What this means</h2><div><strong>What is predicted?</strong><p>A new M-class or stronger solar flare starting within the forecast’s 24-hour window.</p></div>
+        <div><strong>What are we watching?</strong><p>GOES measures the Sun in two X-ray bands. Gaps mark missing or unusable readings.</p></div>
+        <div><strong>What happens next?</strong><p>{experimental ? "Hourly forecast attempts are checked against settled event reports when available." : "Explore a historical forecast and its verified outcome in Replay."}</p></div></section>
+      {experimental && (
+        <article className="science-card live-experimental-section">
+          <h3>Recent forecast history</h3>
+          {history.status === "error" && <p className="live-state-warning">History refresh failed. {history.data ? "Showing the last successful response." : history.error.message}</p>}
+          {history.data?.forecasts.length ? <ForecastHistory history={history.data} /> : <p>Waiting for saved forecast attempts.</p>}
+        </article>
+      )}
+      <details className="provenance-fold"><summary>Scientific provenance</summary>
         <article className="live-provenance-card">
           <h3>Forecast provenance</h3>
           {record ? (
@@ -244,6 +270,7 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
               {experimental && <Detail label="Compatibility report SHA-256" value={record.experimental_compatibility_sha256 ?? "Unavailable"} />}
               <Detail label="Calibration state" value={experimental && record.calibration_state ? "Historical sigmoid calibration" : record.calibration_state ?? "Not provided"} />
               <Detail label="Availability reason" value={record.reason ?? "Not provided"} />
+              {!!record.applicability?.outside_training_p01_p99.length && <Detail label="Outside the central 98% of training values" value={record.applicability.outside_training_p01_p99.join(", ")} />}
               <Detail label="Raw model score" value={record.explanation
                 ? `${record.explanation.output_value.toFixed(3)} (${record.explanation.scale.replaceAll("_", " ")})`
                 : "Unavailable"} />
@@ -252,8 +279,6 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
             <p className="live-muted">{latest.status === "error" ? "Forecast record unavailable because the request failed." : "No forecast provenance is available."}</p>
           )}
         </article>
-      </div>
-
       <dl className="live-observation-row">
         <Detail label="GOES product" value={latestUsable ? `${latestUsable.product_id} · ${latestUsable.satellite_id}` : "Not provided"} />
         <Detail label="Latest usable XRS-B sample (UTC)" value={formatUtc(latestSample?.sample_at_utc)} />
@@ -266,31 +291,7 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
         <Detail label="Browser last fetched observations (UTC)" value={formatUtc(lastObservationFetch?.toISOString())} />
       </dl>
 
-      <XrsChart observations={observations} loading={observationResult.status === "loading"} />
-
-      {experimental && record?.explanation && (
-        <article className="science-card live-experimental-section">
-          <h3>What influenced this forecast?</h3>
-          <p>Signed contributions to the raw score before calibration.</p>
-          <dl className="science-details">
-            {record.explanation.contributions.map((feature) => (
-              <div key={feature.feature_group}><dt>{feature.feature_group}</dt>
-                <dd>{feature.value >= 0 ? "+" : ""}{feature.value.toFixed(3)}</dd></div>
-            ))}
-          </dl>
-          {Boolean(record.applicability?.outside_training_p01_p99.length) && (
-            <p>Outside the central 98% of the fitting distribution: {record.applicability?.outside_training_p01_p99.join(", ")}.</p>
-          )}
-        </article>
-      )}
-      {experimental && (
-        <article className="science-card live-experimental-section">
-          <h3>Recent forecast and verification history</h3>
-          {history.status === "error" && <p className="live-state-warning">History refresh failed. {history.data ? "Showing the last successful response." : history.error.message}</p>}
-          {history.data?.forecasts.length ? <ForecastHistory history={history.data} /> : <p>Waiting for saved forecast attempts.</p>}
-        </article>
-      )}
-
+      </details>
       <footer className="live-monitor-footer">
         {adapter.mode === "http" && replayLink && <a href={replayLink}>Forecast history and advisories</a>}
         <span>
@@ -305,31 +306,8 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
 
 function ForecastHistory({ history }: { history: LiveHistory }) {
   const outcomes = new Map(history.outcomes.map(row => [row.forecast_id, row]));
-  const rows = history.forecasts;
-  const left = Date.parse(rows[0].nominal_issue_at_utc);
-  const span = Math.max(Date.parse(rows.at(-1)!.nominal_issue_at_utc) - left, 3_600_000);
-  const x = (time: string) => 45 + 540 * (Date.parse(time) - left) / span;
-  const y = (value: number) => 113 - 95 * value;
   return (
     <>
-    <svg viewBox="0 0 600 140" role="img" aria-label="Saved experimental probability by issue time" width="100%" height="140">
-      {[0, 0.5, 1].map(value => <g key={value}>
-        <line x1="45" x2="585" y1={y(value)} y2={y(value)} stroke="currentColor" opacity=".25" />
-        <text x="2" y={y(value) + 4} fill="currentColor" fontSize="12">{100 * value}%</text>
-      </g>)}
-      {rows.map((row, index) => {
-        const prev = rows[index - 1];
-        if (row.probability === null) return null;
-        const linked = prev?.probability != null && Date.parse(row.nominal_issue_at_utc) - Date.parse(prev.nominal_issue_at_utc) === 3_600_000;
-        return <g key={row.forecast_id}>
-          {linked && <line x1={x(prev.nominal_issue_at_utc)} x2={x(row.nominal_issue_at_utc)}
-            y1={y(prev.probability!)} y2={y(row.probability)} stroke="currentColor" />}
-          <circle cx={x(row.nominal_issue_at_utc)} cy={y(row.probability)} r="4" fill="currentColor">
-            <title>{formatUtc(row.issued_at_utc)} · {percentage(row.probability)}</title>
-          </circle>
-        </g>;
-      })}
-    </svg>
     <div className="study-table-scroll">
       <table className="science-table">
         <caption>Hourly attempts from the experimental run, newest first</caption>
