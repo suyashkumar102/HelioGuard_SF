@@ -1,0 +1,12 @@
+{
+  "run": "goes18-research-4e5f108087050724",
+  "sha256": "fe17bcf3fc1d83b1f13ea530a9b2a72b6ead126818d271fcccdf4dde1241b89e",
+  "bytes": 13018988,
+  "database_bytes": 399286272,
+  "source_sha256": {
+    "audit-predictions.jsonl": "2194d6a800f08a596838d1ca1d56b8980dded6d521cc2751ed2863ff3088cd63",
+    "verification.json": "a409a21129a5e971b3c86429e03a605b6c97d2f8f7cdc087a3809be6e3f10e33",
+    "editions.json": "1ee99e6b6ecbd7ec4be5ec64f579a770a88cebe080df2d2b411dc01525304008",
+    "late-2025-labels.jsonl": "dbc7abe077c442b21f604a3d3e6f24917046d76d6c464c48701e07591641fdac"
+  }
+}

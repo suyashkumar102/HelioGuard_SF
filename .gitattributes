@@ -1,0 +1,5 @@
+/configs/data/archive-development-v1*.json text eol=lf
+/configs/data/feature-v0.json text eol=lf
+/configs/data/operational-editions-v1*.json text eol=lf
+/configs/data/composite-check-v1*.json text eol=lf
+/configs/science/*.json text eol=lf
