@@ -12,4 +12,6 @@ Everyone starts from the [same source and case archive](INTEGRATION_PLAN.md#roll
 
 ## Handoff packet
 
+Suyash's Phase 5 science packet includes the frozen protocol, observed-input replay, abstention fixture, retain decision, and warning and briefing readiness. B2 and U3 can review the named v0 response specimens against their current consumers. [Science handoff](PHASE5_SCIENCE_HANDOFF.md)
+
 Attach the card ID, common base and implementation commit, expected paths, schema/config and usable example, fixture or source provenance, command and measured result, failure behavior, downstream reviewer, and disable or rollback action. Include counts, partitions and uncertainty for scientific changes. Record approved asset and license changes in [third-party notices](../../THIRD_PARTY_NOTICES.md). Consumers validate the wire example before merging. The phase [checkpoints](INTEGRATION_PLAN.md#integration-checkpoints) record acceptance and publication decisions.

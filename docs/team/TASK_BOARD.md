@@ -1,6 +1,6 @@
 # HELIOGUARD Phase 5 task board
 
-QuartetOps · Opened 12 December 2026 · Baseline `1952adb917462fea749bd04c2aa1ed084b2b2175`. All cards are assigned. This board renews the Phase 4 board recovered from `D:/starforge/helioguard/docs/team/TASK_BOARD.md`. Each ID opens the full implementation card with evidence, files, dependencies, tests, acceptance and reviewer.
+QuartetOps · Opened 12 December 2026 · Baseline `1952adb917462fea749bd04c2aa1ed084b2b2175`. This board renews the Phase 4 handoff. Each ID opens the full implementation card with evidence, files, dependencies, tests, acceptance and reviewer.
 
 ## 12-hour release scope
 
@@ -38,6 +38,18 @@ Count a dated hold or retain decision as a release deliverable where evidence is
 | [P5-U5](prompts/PHASE5_SIMRA.md#p5-u5) | Simra | P1 | Write comprehension rubric and exercise deterministic briefing UX | Pair with M5 and B4, activate optional provenance only after C3 review |
 
 **P0** delivers the reliable judge path and scientific safeguards. **P1** delivers gated enhancements alongside it. Track **assigned → in progress → review → accepted** or **blocked** with the missing evidence, current fallback and next action. Record the UTC date, branch or PR, test output and consumer reviewer for each transition. Suyash integrates status and cross-stream decisions.
+
+## Suyash science status
+
+12 December 2026 · `codex/phase5-suyash-science` · [Verified handoff and run digests](PHASE5_SCIENCE_HANDOFF.md)
+
+| Card | Release status | Follow-up |
+| --- | --- | --- |
+| M1 | Ready for review. Protocol and inputs pinned. Existing scorer parity verified on 3,406 archived issues. | Reserve a chronological, storm-grouped confirmation cohort before any promotion. |
+| M2 | Timeboxed comparison complete. Core raw Brier 0.181544 vs compact raw 0.181364 over 7,680 matched issues. Retain the incumbent. | Wider experiments and independent confirmation remain open. |
+| M3 | Hold decision recorded. Reproduced 264 warning variants and the 158-minute expiry diagnostic. | Confirm matched XRS and independent storm support, and agree a burden budget. |
+| M4 | Ready for B2/U3 review. Archived live score and abstention verified. Current v0 schema accepts both specimens. | Use the pinned C2 handoff for integration. |
+| M5 | Blocked for training. Local baseline verified, 0 eligible rows, 0 blind groups, 0 approved credits. | Qualify the cohort and obtain transfer and spend authorization before scheduling a run. |
 
 ## Evidence carried forward
 
