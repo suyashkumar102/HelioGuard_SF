@@ -1,3 +1,4 @@
+<img width="1876" height="907" alt="Screenshot 2026-12-13 101540" src="https://github.com/user-attachments/assets/fae24717-3f50-4f76-a153-2fe98dd3033a" />
 # HelioGuard
 
 HelioGuard is a research application for estimating the probability that at least one new M-class or stronger solar flare will begin in the 24 hours after forecast issuance. It uses NOAA GOES-18 X-ray observations and presents the estimate alongside data-quality checks, model explanations, and historical verification. The live forecasting workflow is experimental and public warning delivery is disabled.
