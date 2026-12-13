@@ -83,6 +83,9 @@ try {
   }
   await page.getByRole("link", { name: /See study results/ }).click();
   await page.getByRole("img", { name: /Reliability diagram/ }).waitFor();
+  await page.locator(".study-reliability [tabindex]").first().focus();
+  await page.getByText(/observed across/).waitFor();
+  await page.getByText("Study details, run selection and statistical tables").click();
   await page.getByRole("columnheader", { name: "False-positive rate", exact: true }).waitFor();
   await page.getByRole("columnheader", { name: "UTC weeks", exact: true }).waitFor();
   assert.match(await page.locator(".score-pair").innerText(), /0.181[\s\S]+0.211[\s\S]+14%[\s\S]+3,383/);

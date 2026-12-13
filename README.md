@@ -143,16 +143,18 @@ Build the dashboard and start the local demo from the repository root.
 .\.venv\Scripts\python.exe -m pip install -e ".[upload]"
 npm --prefix frontend ci
 npm --prefix frontend run build
-.\.venv\Scripts\python.exe scripts\run_judges.py
+.\.venv\Scripts\python.exe scripts\run_judges.py --open
 ```
 
-Open the URL printed by the launcher. On **Live**, expand **Score uploaded NOAA files** and select three consecutive daily [GOES-18 operational XRS NetCDF files](https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes18/l2/data/xrsf-l2-avg1m/) together. The form accepts daily or annual files, including duplicate-download suffixes such as `(1)`, with up to eight files totaling 48 MiB.
+For subsequent starts, run only the last command. Keep that one terminal open. The launcher checks the pinned model and opens the dashboard in your default browser. Use the printed URL (normally `http://127.0.0.1:7188/live`, with an available port substituted if busy). Older tabs can point at a different model or API. No separate Vite or Uvicorn command is needed. Press Ctrl+C to stop the server and collector.
+
+On **Live**, choose **Upload NOAA files**. Select three consecutive daily [GOES-18 operational XRS NetCDF files](https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes18/l2/data/xrsf-l2-avg1m/) together, add them individually or drop them on the picker. Extract ZIP archives first. Check the listed filenames, then choose **Run historical forecast**. Choose **Clear files** between examples. The form accepts daily or annual files, including duplicate-download suffixes such as `(1)`, with up to eight files totaling 48 MiB.
 
 The model scores the latest reconstructed hourly issue when the inputs supply enough usable XRS-B history and the issue is after the model's July 31, 2025 UTC cutoff. The response includes the forecast window, input coverage, model drivers, file hashes, and the fitted model's identity and timestamp. Uploads run independently of the live forecast ledger.
 
 ### Run experimental GOES-18 forecasts
 
-The same launcher starts the NOAA collector alongside the dashboard. It uses the refit and source-compatibility report pinned in `configs/demo-model/` and writes to a separate local live ledger. When the model can score the input, **Explainability** shows the drivers for the saved forecast. The Live tab also shows the reason when data quality or applicability checks withhold a probability.
+The same launcher starts the NOAA collector alongside the dashboard. It uses the refit and source-compatibility report pinned in `configs/demo-model/` and writes to a separate local live ledger. When the model can score the input, **Explainability** shows the drivers for the saved forecast. Select **Try a past day** and choose a date in **Forecast DNA** to compare eligible historical readings. The first live issue needs a successful NOAA collection and sufficient usable history. If the model withholds a probability or the sealed snapshot is unavailable, the comparison will be unavailable. Uploads do not replace the saved live issue. The Live tab also shows the reason when data quality or applicability checks withhold a probability.
 
 ### Data, model artifacts and tests
 

@@ -17,7 +17,7 @@ export function ResearchRiskSummary({ risk, horizonEnd }: { risk: ResearchRisk; 
       <span>Research risk</span>
       <strong>{researchRiskName(risk)}</strong>
       {risk.lower !== null && risk.upper !== null && <span>{percent(risk.lower)}–{percent(risk.upper)} probability band</span>}
-      <span>{delta !== null ? <>{risk.trend} · {delta > 0 ? "+" : ""}{delta.toFixed(1)} pp vs {percent(risk.previous_probability!)}</>
+      <span className="trend">{delta !== null ? <>{risk.trend} · {delta > 0 ? "+" : ""}{delta.toFixed(1)} pp vs {percent(risk.previous_probability!)}</>
         : "Trend needs two adjacent comparable forecasts"}</span>
       {risk.largest_driver_change && <small>
         Largest change in the raw score came from {risk.largest_driver_change.feature_group.replaceAll("_", " ")}
@@ -46,12 +46,13 @@ export function ResearchAdvisories({ items, unavailable }: { items: ResearchAdvi
   return (
     <section className="research-journal" aria-labelledby="research-journal-title">
       <h2 id="research-journal-title">Research advisories</h2>
-      <p>Use this record to review changing flare conditions or gaps in the data. Official warnings are issued separately.</p>
+
       {unavailable ? <p role="status">The advisory journal is unavailable.</p> :
         <p>{active.length ? `${active.length} active` : "No active research advisories"}</p>}
       {active.length > 0 && <ul>{active.map(render)}</ul>}
       {history.length > 0 && <details><summary>Advisory history ({history.length})</summary><ul>{history.map(render)}</ul></details>}
       <details><summary>Research rules and uses</summary>
+        <p>Use this record to review changing flare conditions or gaps in the data. Official warnings are issued separately.</p>
         <p>Two adjacent forecasts at or above the elevated cutoff confirm sustained risk. Each advisory type has a six-hour cooldown. New issues and expiry close research alerts.</p>
         <p>Researchers can compare warning policies and investigate data gaps. HF radio and satellite teams can use the timestamps to align their own monitoring records. The forecast target is flare onset.</p>
       </details>

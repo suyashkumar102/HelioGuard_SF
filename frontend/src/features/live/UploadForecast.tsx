@@ -26,15 +26,34 @@ export default function UploadForecast({ adapter, formatUtc }: {
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
 
+  function updateSelection(next: File[]) {
+    setResult(null);
+    setError("");
+    setFiles(next);
+  }
+
+  function addFiles(incoming: File[]) {
+    if (request.current || !incoming.length) return;
+    setResult(null);
+    if (incoming.some(file => !file.name.endsWith(".nc") || !file.size)) {
+      setError("Choose nonempty NOAA .nc files. Extract ZIP downloads before adding files.");
+      return;
+    }
+    const selection = new Map(files.map(file => [file.name, file]));
+    for (const file of incoming) selection.set(file.name, file);
+    const next = Array.from(selection.values());
+    if (next.length > 8 || next.reduce((total, file) => total + file.size, 0) > 48 * 1024 * 1024) {
+      setError("Select up to eight NOAA files totaling 48 MiB or less.");
+      return;
+    }
+    updateSelection(next);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!files.length || request.current) return;
     setError("");
     setResult(null);
-    if (files.length > 8 || files.reduce((total, file) => total + file.size, 0) > 48 * 1024 * 1024) {
-      setError("Select up to eight NOAA files totaling 48 MiB or less.");
-      return;
-    }
     const controller = new AbortController();
     request.current = controller;
     setPending(true);
@@ -52,28 +71,42 @@ export default function UploadForecast({ adapter, formatUtc }: {
   }
 
   return (
-    <details className="provenance-fold upload-forecast">
+    <details id="upload-files" className="provenance-fold upload-forecast">
       <summary>Score uploaded NOAA files</summary>
       <p id="upload-forecast-help">
-        Select three consecutive daily NOAA GOES-18 one-minute XRS NetCDF files together to supply 72 hours
-        of history. HelioGuard estimates the chance of a new M1.0+ flare in the 24 hours after the latest
-        eligible historical issue.
+        Add three consecutive daily files, together or one at a time, or one annual file.
+        Use NOAA GOES-18 operational one-minute XRS files (.nc). The model needs 72 hours
+        of usable history for a 24-hour M1.0+ flare estimate.
       </p>
       <form onSubmit={submit}>
-        <label htmlFor="noaa-xrs-files">NOAA X-ray flux files</label>
-        <input id="noaa-xrs-files" type="file" accept=".nc" multiple disabled={pending}
-          aria-describedby="upload-forecast-help"
-          onChange={(event) => {
-            setFiles(Array.from(event.currentTarget.files ?? []));
-            setResult(null);
-            setError("");
-          }} />
+        <label className="upload-drop" onDragOver={event => event.preventDefault()}
+          onDrop={event => {
+            event.preventDefault();
+            addFiles(Array.from(event.dataTransfer.files));
+          }}>
+          <span>Choose NOAA files</span> or drop .nc files here
+          <input id="noaa-xrs-files" type="file" aria-label="NOAA X-ray flux files" accept=".nc" multiple
+            disabled={pending} aria-describedby="upload-forecast-help" onChange={event => {
+              addFiles(Array.from(event.currentTarget.files ?? []));
+              event.currentTarget.value = "";
+            }} />
+        </label>
+        {!!files.length && <ul className="upload-names" aria-label="Selected files">
+          {files.map(file => <li key={file.name}>
+            <span>{file.name}</span>
+            <button type="button" disabled={pending} aria-label={`Remove ${file.name}`}
+              onClick={() => updateSelection(files.filter(item => item !== file))}>Remove</button>
+          </li>)}
+        </ul>}
+        <span role="status">{files.length} {files.length === 1 ? "file" : "files"} selected</span>
+        {!!files.length && <button type="button" className="live-refresh" disabled={pending}
+          onClick={() => updateSelection([])}>Clear files</button>}
         <button type="submit" className="live-refresh" disabled={!files.length || pending}>
           {pending ? "Calculating…" : "Run historical forecast"}
         </button>
       </form>
       <div aria-live="polite" aria-busy={pending}>
-        {error && <p className="upload-forecast-error">{error}</p>}
+        {error && <p role="alert" className="upload-forecast-error">{error}</p>}
         {result && <UploadResult result={result} formatUtc={formatUtc} />}
       </div>
     </details>

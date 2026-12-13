@@ -54,6 +54,8 @@ export default function VerificationView({ adapter }: VerificationViewProps) {
       </header>
       )}
 
+      <details key={runId} className="audit-details" open={!verification?.study}>
+        <summary>Study details, run selection and statistical tables</summary>
       {adapter.mode === "http" && (
         <form className="verification-run-form" onSubmit={submit}>
           <label htmlFor="verification-run-id">Known verification run ID</label>
@@ -184,6 +186,7 @@ export default function VerificationView({ adapter }: VerificationViewProps) {
           ) : <p className="science-muted">Quiet-event evidence is unavailable.</p>}
         </>
       )}
+      </details>
     </section>
   );
 }

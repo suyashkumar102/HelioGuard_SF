@@ -3,9 +3,9 @@ import ForecastReliability from "../verification/ForecastReliability";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { ApiAdapter } from "../../api/adapter";
 import UploadForecast from "./UploadForecast";
-import type { LiveHistory, Observations, Observation } from "../../api/types/contracts";
+import type { ResearchRisk, LiveHistory, Observations } from "../../api/types/contracts";
 import { useAbortableRequest } from "../../hooks/useAbortableRequest";
-import { isUsableFlux, selectObservationRevisions, sourceSwitches, splitAtMissingIntervals, validBandPoints } from "./chart";
+import { isUsableFlux, selectObservationRevisions } from "./chart";
 
 import "./liveDashboard.css";
 
@@ -71,6 +71,21 @@ function requestObservations(adapter: ApiAdapter, signal: AbortSignal, end: Date
   if (adapter.mode === "fixture") return adapter.getObservations();
   const start = new Date(end.getTime() - minutes * 60_000);
   return adapter.getObservations(start.toISOString(), end.toISOString(), signal);
+}
+
+function ProbabilityScale({ probability, reference, risk }: {
+  probability: number; reference?: number; risk?: ResearchRisk;
+}) {
+  return <div className="probability-scale" role="img"
+    aria-label={`Forecast ${percentage(probability)} on a 0 to 100% scale${reference == null ? "" : ", reference " + percentage(reference)}`}>
+    <div className="probability-track">
+      {risk && risk.lower != null && risk.upper != null &&
+        <span className="probability-band" style={{ left: risk.lower * 100 + "%", width: (risk.upper - risk.lower) * 100 + "%" }} />}
+      <span className="probability-fill" style={{ width: probability * 100 + "%" }} />
+      {reference != null && <span className="reference-pin" style={{ left: reference * 100 + "%" }} />}
+    </div>
+    <div className="probability-ticks">{[0, 25, 50, 75, 100].map(tick => <span key={tick}>{tick}%</span>)}</div>
+  </div>;
 }
 
 export default function LiveView({ adapter, now = systemClock }: LiveViewProps) {
@@ -163,29 +178,39 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
   return (
     <section className="live-monitor" aria-label="Live solar monitoring">
       {adapter.mode === "fixture" && <span className="live-fixture-tag">SYNTHETIC FIXTURE</span>}
-      <div className="live-status-row" aria-live="polite">
-        {latest.status === "loading" && !record && <span className="live-state">Loading latest forecast…</span>}
-        {latest.status === "loading" && record && <span className="live-state">Refreshing forecast…</span>}
-        {latest.status === "error" && !record && <span className="live-state live-state-error">Forecast request failed: {latest.error.message}</span>}
-        {latest.status === "error" && record && <span className="live-state live-state-warning">Refresh failed; retaining last successful forecast.</span>}
-        {latest.status === "success" && !record && <span className="live-state">No forecast issue has been recorded.</span>}
-        {unavailable && record?.reason !== "missing_artifact" && <span className="live-state live-state-error">Forecast unavailable{record?.reason ? ` · ${abstentionReasons[record.reason] ?? record.reason}` : ""}</span>}
-        {stale && <span className="live-state live-state-warning">Observation quality reports stale or unavailable data.</span>}
-        {degraded && <span className="live-state live-state-warning">Degraded data quality</span>}
-        {isHistorical && <span className="live-state live-state-historical">HISTORICAL FORECAST · not current</span>}
-        {(latest.stale || isEarlierIssue) && <span className="live-state live-state-warning">Showing an earlier forecast record</span>}
-        {observationResult.status === "loading" && !observationResult.data && <span className="live-state">Loading GOES observations…</span>}
-        {observationResult.status === "loading" && observationResult.data && <span className="live-state">Refreshing GOES observations…</span>}
-        {observationResult.status === "error" && !observationResult.data && (
-          <span className="live-state live-state-error">
-            Observation request failed: {observationResult.error.message}
-          </span>
-        )}
-        {observationResult.status === "error" && observationResult.data && (
-          <span className="live-state live-state-warning">Observation refresh failed; retaining last successful samples.</span>
-        )}
-      </div>
+      <div className="live-tools">
+        <div className="live-status-row" aria-live="polite">
+          {latest.status === "loading" && !record && <span className="live-state">Loading latest forecast…</span>}
+          {latest.status === "loading" && record && <span className="live-state">Refreshing forecast…</span>}
+          {latest.status === "error" && !record && <span className="live-state live-state-error">Forecast request failed: {latest.error.message}</span>}
+          {latest.status === "error" && record && <span className="live-state live-state-warning">Refresh failed; retaining last successful forecast.</span>}
+          {latest.status === "success" && !record && <span className="live-state">No forecast issue has been recorded.</span>}
+          {unavailable && record?.reason !== "missing_artifact" && <span className="live-state live-state-error">Forecast unavailable{record?.reason ? ` · ${abstentionReasons[record.reason] ?? record.reason}` : ""}</span>}
+          {stale && <span className="live-state live-state-warning">Observation quality reports stale or unavailable data.</span>}
+          {degraded && <span className="live-state live-state-warning">Degraded data quality</span>}
+          {isHistorical && <span className="live-state live-state-historical">HISTORICAL FORECAST · not current</span>}
+          {(latest.stale || isEarlierIssue) && <span className="live-state live-state-warning">Showing an earlier forecast record</span>}
+          {observationResult.status === "loading" && !observationResult.data && <span className="live-state">Loading GOES observations…</span>}
+          {observationResult.status === "loading" && observationResult.data && <span className="live-state">Refreshing GOES observations…</span>}
+          {observationResult.status === "error" && !observationResult.data && (
+            <span className="live-state live-state-error">
+              Observation request failed: {observationResult.error.message}
+            </span>
+          )}
+          {observationResult.status === "error" && observationResult.data && (
+            <span className="live-state live-state-warning">Observation refresh failed; retaining last successful samples.</span>
+          )}
+        </div>
 
+        {adapter.mode === "http" && <button type="button" className="upload-shortcut" aria-controls="upload-files" onClick={() => {
+          const upload = document.getElementById("upload-files");
+          if (upload instanceof HTMLDetailsElement) {
+            upload.open = true;
+            upload.scrollIntoView({ block: "start" });
+            upload.querySelector("summary")?.focus({ preventScroll: true });
+          }
+        }}>Upload NOAA files</button>}
+      </div>
       <div className="live-primary-grid">
         <article className={`live-probability-card${unavailable ? " is-unavailable" : ""}`}>
           {!experimental && adapter.mode === "http" && latest.status === "success" && (!record || record.reason === "missing_artifact") ? (
@@ -195,15 +220,24 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
               <a href="/replay">Explore a real forecast →</a>
             </div>
           ) : <>
-          <div className="live-card-label">
-            {isHistorical ? "HISTORICAL EVENT PROBABILITY"
-              : latest.stale || isEarlierIssue ? "LAST RECORDED EVENT PROBABILITY" : "EVENT PROBABILITY"}
+          <div className="forecast-lead">
+            <div className="live-card-label">
+              {isHistorical ? "HISTORICAL EVENT PROBABILITY"
+                : latest.stale || isEarlierIssue ? "LAST RECORDED EVENT PROBABILITY" : "EVENT PROBABILITY"}
+            </div>
+            <div className="live-probability" aria-label={record?.probability === 0 ? "0 percent event probability" : undefined}>
+              {record && record.availability !== "unavailable" && record.probability !== null
+                ? percentage(record.probability)
+                : "—"}
+            </div>
+            {probability != null && probability > 0 && probability <= .5 && <p className="odds">About 1 in {Math.round(1 / probability).toLocaleString()} under comparable conditions</p>}
           </div>
-          <div className="live-probability" aria-label={record?.probability === 0 ? "0 percent event probability" : undefined}>
-            {record && record.availability !== "unavailable" && record.probability !== null
-              ? percentage(record.probability)
-              : "—"}
-          </div>
+          {probability != null && <ProbabilityScale probability={probability} reference={baseline?.probability} risk={latest.data?.risk} />}
+          {baseline && <div className="reference-line">
+            <span>Reference forecast <strong>{percentage(baseline.probability)}</strong></span>
+            {difference != null && <span title="Percentage points vs. reference">Difference <strong>{difference > 0 ? "+" : ""}{difference.toFixed(1)} pp</strong></span>}
+            <small>{baseline.method === "xrs_persistence" ? "Persistence based on the previous day’s X-rays" : baseline.method.replaceAll("_", " ")}</small>
+          </div>}
           <p className="live-probability-caption">
             {record?.availability === "unavailable"
               ? "No probability is available for this issue."
@@ -212,17 +246,15 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
                 : `24-hour onset probability issued ${formatUtc(record.issued_at_utc)}.`}
           </p>
           </>}
-          {record && latest.data?.risk && <ResearchRiskSummary risk={latest.data.risk} horizonEnd={record.horizon_end_utc} />}
-          {probability != null && probability > 0 && probability <= .5 && <p className="odds">About 1 in {Math.round(1 / probability).toLocaleString()} under comparable conditions</p>}
         </article>
-        {baseline && <div className="reference-stat"><span>Reference forecast</span><strong>{percentage(baseline.probability)}</strong><small>{baseline.method === "xrs_persistence" ? "Persistence based on the previous day’s X-rays" : baseline.method.replaceAll("_", " ")}</small></div>}
-        {difference != null && <div className="reference-stat"><span>Difference</span><strong>{difference > 0 ? "+" : ""}{difference.toFixed(1)} pp</strong><small>Percentage points vs. reference</small></div>}
+        <div className="forecast-reading">
+          {record && latest.data?.risk && <ResearchRiskSummary risk={latest.data.risk} horizonEnd={record.horizon_end_utc} />}
         <section className="trust-panel"><h2>Forecast trust</h2><p>{unavailable ? "Forecast withheld" : degraded ? "Limited by input quality" : record ? "Input quality" : "Awaiting forecast"}{record?.quality && <> · {record.quality.state}</>}</p>
           {record && probability != null && adapter.mode === "http" && <ForecastReliability record={record} probability={probability} adapter={adapter} />}
           {experimental && <small>Experimental forecast · Prospective validation pending · Public warnings disabled</small>}
         </section>
+        </div>
       </div>
-      {adapter.mode === "http" && <UploadForecast adapter={adapter} formatUtc={formatUtc} />}
       {experimental && <ResearchAdvisories items={history.data?.research_advisories ?? []} unavailable={history.status === "error"} />}
       <div className="live-analysis">
         <section className="flux-panel"><h2>GOES X-ray flux</h2><p>Solar X-ray brightness over time · W/m² · logarithmic scale</p>
@@ -242,22 +274,23 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
         <section className="driver-panel"><h2>Why this forecast?</h2>
           {largest && probability != null ? <>
             <p>Inputs ranked by their effect on the model’s score before calibration.</p>
-            <ul>{drivers.map(d => <li key={d.feature_group}><span>{driverName(d.feature_group)}</span><b>{d.value > 0 ? "+" : ""}{d.value.toFixed(3)}</b>
+            <ul>{drivers.map(d => <li key={d.feature_group} data-direction={d.value < 0 ? "down" : "up"}><span>{driverName(d.feature_group)}</span><b>{d.value > 0 ? "+" : ""}{d.value.toFixed(3)}</b>
               <i aria-hidden="true" style={{width: Math.abs(d.value) / (Math.abs(largest.value) || 1) * 100 + "%"}} /></li>)}</ul>
             <p>{largest.value === 0 ? "The recorded inputs had no effect on the score." : <><strong>{driverName(largest.feature_group)}</strong> had the largest effect and {largest.value < 0 ? "lowered" : "raised"} the score.</>}</p>
             {!!record?.applicability?.outside_training_p01_p99.length && <p className="range-note">Some readings fell outside the model’s usual training range. See scientific provenance below.</p>}
             <a href="/explainability">Explore the explanation →</a></> : <p>An issued probability and recorded model contributions are needed to explain the forecast.</p>}
         </section>
       </div>
+      {adapter.mode === "http" && <UploadForecast adapter={adapter} formatUtc={formatUtc} />}
       <section className="meaning-strip"><h2>What this means</h2><div><strong>What is predicted?</strong><p>A new M-class or stronger solar flare starting within the forecast’s 24-hour window.</p></div>
         <div><strong>What are we watching?</strong><p>GOES measures the Sun in two X-ray bands. Gaps mark missing or unusable readings.</p></div>
         <div><strong>What happens next?</strong><p>{experimental ? "Hourly forecast attempts are checked against settled event reports when available." : "Explore a historical forecast and its verified outcome in Replay."}</p></div></section>
       {experimental && (
-        <article className="science-card live-experimental-section">
-          <h3>Recent forecast history</h3>
+        <details className="science-card live-experimental-section">
+          <summary>Recent forecast history</summary>
           {history.status === "error" && <p className="live-state-warning">History refresh failed. {history.data ? "Showing the last successful response." : history.error.message}</p>}
           {history.data?.forecasts.length ? <ForecastHistory history={history.data} /> : <p>Waiting for saved forecast attempts.</p>}
-        </article>
+        </details>
       )}
       <details className="provenance-fold"><summary>Scientific provenance</summary>
         <article className="live-provenance-card">
@@ -345,123 +378,4 @@ function Detail({ label, value }: { label: string; value: string }) {
       <dd>{value}</dd>
     </div>
   );
-}
-
-export function XrsChart({ observations, loading }: { observations: Observation[]; loading: boolean }) {
-  const aPoints = validBandPoints(observations, "xrs_a");
-  const bPoints = validBandPoints(observations, "xrs_b");
-  const points = [...aPoints, ...bPoints].sort((a, b) => a.time - b.time);
-  const showMarkers = points.length <= 180;
-  const sourceMarks = sourceSwitches(observations);
-  const width = 720;
-  const height = 220;
-  const left = 64;
-  const right = 18;
-  const top = 14;
-  const bottom = 38;
-  const plotWidth = width - left - right;
-  const plotHeight = height - top - bottom;
-  const minTime = points.length ? Math.min(...points.map((point) => point.time)) : 0;
-  const maxTime = points.length ? Math.max(...points.map((point) => point.time)) : minTime + 1;
-  const logs = points.map((point) => point.logFlux);
-  const minLog = logs.length ? Math.min(-9, Math.floor(Math.min(...logs))) : -9;
-  const maxLog = logs.length ? Math.max(-3, Math.ceil(Math.max(...logs))) : -3;
-  const x = (time: number) => left + ((time - minTime) / Math.max(1, maxTime - minTime)) * plotWidth;
-  const y = (log: number) => top + ((maxLog - log) / (maxLog - minLog)) * plotHeight;
-  const logTicks = Array.from({ length: maxLog - minLog + 1 }, (_, index) => minLog + index);
-  const bands = [
-    { key: "xrs_a" as const, label: "XRS-A · 0.5–4 Å", color: "#60A5FA", points: aPoints },
-    { key: "xrs_b" as const, label: "XRS-B · 1–8 Å", color: "#F59E0B", points: bPoints },
-  ];
-
-  return (
-    <section className="live-chart-card" aria-labelledby="live-chart-title">
-      <div className="live-chart-heading">
-        <div>
-          <h3 id="live-chart-title">GOES X-ray flux</h3>
-          <p>Flux (W/m²) · logarithmic scale · sample time in UTC</p>
-        </div>
-        <div className="live-chart-legend">
-          {bands.map((band) => (
-            <span key={band.key}><i style={{ backgroundColor: band.color }} />{band.label}</span>
-          ))}
-        </div>
-      </div>
-      {loading && observations.length === 0 ? (
-        <p className="live-chart-empty">Loading observation samples…</p>
-      ) : observations.length === 0 ? (
-        <p className="live-chart-empty">No GOES observations are available for this response.</p>
-      ) : points.length === 0 ? (
-        <p className="live-chart-empty">No usable GOES flux in this window.</p>
-      ) : (
-        <div className="live-chart-scroll">
-          <svg className="live-xrs-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby="live-chart-title live-chart-desc">
-            <desc id="live-chart-desc">
-              GOES XRS-A and XRS-B flux samples plotted on a logarithmic scale. Gaps are not interpolated.
-            </desc>
-            {logTicks.map((tick) => (
-              <g key={tick}>
-                <line x1={left} x2={width - right} y1={y(tick)} y2={y(tick)} className="live-chart-gridline" />
-                <text x={left - 8} y={y(tick) + 4} textAnchor="end" className="live-chart-axis">{`10${superscript(tick)}`}</text>
-              </g>
-            ))}
-            <line x1={left} x2={left} y1={top} y2={height - bottom} className="live-chart-axis-line" />
-            <line x1={left} x2={width - right} y1={height - bottom} y2={height - bottom} className="live-chart-axis-line" />
-            {bands.flatMap((band) => {
-              const segments = splitAtMissingIntervals(band.points);
-              return segments.map((segment, index) => {
-                const path = segment.points.map((point, pointIndex) =>
-                  `${pointIndex === 0 ? "M" : "L"} ${x(point.time).toFixed(2)} ${y(point.logFlux).toFixed(2)}`,
-                ).join(" ");
-                return (
-                  <g key={`${band.key}-${index}`}>
-                    {segment.points.length > 1 && <path d={path} fill="none" stroke={band.color} strokeWidth="2" />}
-                    {(showMarkers || segment.points.length === 1 ? segment.points : []).map((point) => (
-                      <circle key={`${point.time}-${point.observation.product_id}-${point.observation.satellite_id}`} cx={x(point.time)} cy={y(point.logFlux)} r="3" fill={band.color}>
-                        <title>{`${band.label}: ${point.observation.flux_w_m2} W/m² at ${formatUtc(point.observation.sample_at_utc)}`}</title>
-                      </circle>
-                    ))}
-                  </g>
-                );
-              });
-            })}
-            {sourceMarks.filter((time) => minTime <= time && time <= maxTime).map((time) => (
-              <g key={time}>
-                <line x1={x(time)} x2={x(time)} y1={top} y2={height - bottom} className="live-source-switch" />
-                <text x={x(time) + 4} y={top + 9} className="live-source-switch-label">Source switch</text>
-              </g>
-            ))}
-            <text x={left} y={height - 10} className="live-chart-axis">{points.length ? compactUtc(minTime) : "UTC"}</text>
-            <text x={width - right} y={height - 10} textAnchor="end" className="live-chart-axis">{points.length ? compactUtc(maxTime) : ""}</text>
-            <text transform={`translate(14 ${top + plotHeight / 2}) rotate(-90)`} textAnchor="middle" className="live-chart-axis">Flux (W/m²)</text>
-          </svg>
-        </div>
-      )}
-      <div className="live-band-availability">
-        {bands.map((band) => (
-          <span key={band.key} className={band.points.length ? "" : "is-missing"}>
-            {band.label}: {band.points.length ? `${band.points.length} valid sample${band.points.length === 1 ? "" : "s"}` : "no valid samples"}
-          </span>
-        ))}
-        {observations.some((observation) => !isUsableFlux(observation))
-          && <span>Quality-flagged, missing and non-positive measurements are excluded.</span>}
-      </div>
-    </section>
-  );
-}
-
-function compactUtc(timestamp: number): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "UTC",
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(timestamp) + " UTC";
-}
-
-function superscript(value: number): string {
-  const digits: Record<string, string> = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
-  return String(value).split("").map((character) => digits[character]).join("");
 }
