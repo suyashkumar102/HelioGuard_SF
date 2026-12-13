@@ -162,6 +162,7 @@ describe("HG-U04 verification", () => {
       getWarningPreview: vi.fn().mockResolvedValue({ report: null }),
       getObservations: vi.fn(),
       getReplay: vi.fn(),
+      scoreUploadedForecast: vi.fn(),
       getFoundationStatus: vi.fn(),
       getInfo: vi.fn(),
     };

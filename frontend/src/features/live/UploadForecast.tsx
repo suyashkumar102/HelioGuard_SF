@@ -1,0 +1,133 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { HttpAdapter } from "../../api/http";
+import type { UploadForecast as ForecastResult } from "../../api/types/contracts";
+
+const percent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 });
+const reasons: Record<string, string> = {
+  insufficient_coverage: "Too few usable observations. Add the preceding NOAA daily files to cover 72 hours.",
+  partial_coverage: "The model issued a probability with some gaps in its inputs.",
+  stale_observations: "The latest usable XRS-B reading was too old at the reconstructed issue time.",
+  no_visible_samples: "No usable XRS-B measurements were available in the model window.",
+  bundle_vintage: "The reconstructed issue falls before this model’s research cutoff.",
+};
+
+function flux(value: number | null) {
+  return value === null ? "Unavailable" : value.toExponential(3) + " W/m²";
+}
+
+export default function UploadForecast({ adapter, formatUtc }: {
+  adapter: HttpAdapter;
+  formatUtc: (value: string | null) => string;
+}) {
+  const [files, setFiles] = useState<File[]>([]);
+  const [result, setResult] = useState<ForecastResult | null>(null);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!files.length || request.current) return;
+    setError("");
+    setResult(null);
+    if (files.length > 8 || files.reduce((total, file) => total + file.size, 0) > 48 * 1024 * 1024) {
+      setError("Select up to eight NOAA files totaling 48 MiB or less.");
+      return;
+    }
+    const controller = new AbortController();
+    request.current = controller;
+    setPending(true);
+    try {
+      const scored = await adapter.scoreUploadedForecast(files, controller.signal);
+      if (!controller.signal.aborted) setResult(scored);
+    } catch (failure) {
+      if (!controller.signal.aborted) {
+        setError(failure instanceof Error ? failure.message : "The forecast could not be calculated.");
+      }
+    } finally {
+      request.current = null;
+      if (!controller.signal.aborted) setPending(false);
+    }
+  }
+
+  return (
+    <details className="provenance-fold upload-forecast">
+      <summary>Score uploaded NOAA files</summary>
+      <p id="upload-forecast-help">
+        Select three consecutive daily NOAA GOES-18 one-minute XRS NetCDF files together to supply 72 hours
+        of history. HelioGuard estimates the chance of a new M1.0+ flare in the 24 hours after the latest
+        eligible historical issue.
+      </p>
+      <form onSubmit={submit}>
+        <label htmlFor="noaa-xrs-files">NOAA X-ray flux files</label>
+        <input id="noaa-xrs-files" type="file" accept=".nc" multiple disabled={pending}
+          aria-describedby="upload-forecast-help"
+          onChange={(event) => {
+            setFiles(Array.from(event.currentTarget.files ?? []));
+            setResult(null);
+            setError("");
+          }} />
+        <button type="submit" className="live-refresh" disabled={!files.length || pending}>
+          {pending ? "Calculating…" : "Run historical forecast"}
+        </button>
+      </form>
+      <div aria-live="polite" aria-busy={pending}>
+        {error && <p className="upload-forecast-error">{error}</p>}
+        {result && <UploadResult result={result} formatUtc={formatUtc} />}
+      </div>
+    </details>
+  );
+}
+
+function UploadResult({ result, formatUtc }: {
+  result: ForecastResult;
+  formatUtc: (value: string | null) => string;
+}) {
+  const outsideRange = result.applicability?.outside_training_p01_p99 ?? [];
+  return (
+    <section className="upload-result" aria-label="Historical upload result">
+      <h2>{result.probability === null ? "Forecast unavailable" : percent.format(result.probability)}</h2>
+      <p>Chance of at least one new M1.0+ flare within 24 hours · Historical research estimate</p>
+      {result.reasons.map((reason) => <p key={reason} className="upload-forecast-error">
+        {reasons[reason] ?? "The forecast did not pass an input check."}
+      </p>)}
+      <dl>
+        <div><dt>Issue time</dt><dd>{formatUtc(result.issued_at_utc)}</dd></div>
+        <div><dt>Forecast window ends</dt><dd>{formatUtc(result.horizon_end_utc)}</dd></div>
+        <div><dt>Usable XRS-A / XRS-B over 72 h</dt><dd>
+          {percent.format(result.coverage_72h.xrs_a)} / {percent.format(result.coverage_72h.xrs_b)}
+        </dd></div>
+        <div><dt>Latest usable XRS-B</dt><dd>{flux(result.latest_xrs_b_flux)}
+          {result.latest_xrs_b_at_utc && <small>{formatUtc(result.latest_xrs_b_at_utc)}</small>}
+        </dd></div>
+        <div><dt>Peak usable XRS-B in the last 24 h</dt><dd>{flux(result.peak_xrs_b_24h)}</dd></div>
+      </dl>
+      {result.explanation && <>
+        <h3>What moved the estimate</h3>
+        <ul>{result.explanation.contributions.map(({ feature_group, value }) =>
+          <li key={feature_group}>{feature_group} <b>{value >= 0 ? "+" : ""}{value.toFixed(3)} raw log-odds</b></li>)}
+        </ul>
+      </>}
+      {outsideRange.length > 0 && <p>Some model inputs fell outside the central 98% of the training data.</p>}
+      <details>
+        <summary>Input and model provenance</summary>
+        <p>Flux window {formatUtc(result.window_start_utc)} to {formatUtc(result.window_end_utc)}.
+          Arrival time is reconstructed using {result.assumed_lag_minutes} minutes after each reading’s one-minute bucket closed.</p>
+        <p>Model <code>{result.model_id}</code><br />
+          {result.model_fit_complete_at_utc && <>
+            Fit completed <time dateTime={result.model_fit_complete_at_utc}>{formatUtc(result.model_fit_complete_at_utc)}</time>
+            <br />
+          </>}
+          Manifest SHA-256 <code>{result.manifest_sha256}</code>
+        </p>
+        <ul>{result.files.map((file, index) => <li key={`${file.sha256}-${index}`}>
+          <code>{file.name}</code><br />
+          {formatUtc(file.start_utc)} to {formatUtc(file.end_utc)} (exclusive)<br />
+          SHA-256 <code>{file.sha256}</code>
+        </li>)}</ul>
+        <p>Flare outcomes require separate verification against NOAA/SWPC event reports.</p>
+      </details>
+    </section>
+  );
+}

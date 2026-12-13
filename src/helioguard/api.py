@@ -15,6 +15,9 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import UploadFile
+from starlette.formparsers import MultiPartException
 
 from helioguard.config import Settings
 from helioguard.service.briefing import QUESTIONS, briefing
@@ -27,6 +30,8 @@ settings = Settings()
 API_VERSION = "v1"
 STAGE = "foundation"
 DESCRIPTION = "Research prototype for probabilistic solar flare forecasting."
+UPLOAD_MAX_FILE_COUNT = 8
+UPLOAD_MAX_FILE_BYTES = 48 * 1024 * 1024
 router = APIRouter()
 
 
@@ -237,12 +242,60 @@ def _dashboard(index):
     return FileResponse(index, headers={"Cache-Control": "no-cache"})
 
 
+@router.post(
+    "/api/v1/upload-forecast",
+    max_body_size=UPLOAD_MAX_FILE_BYTES + 64 * 1024,
+    openapi_extra={"requestBody": {"required": True, "content": {"multipart/form-data": {"schema": {
+        "type": "object", "required": ["files"], "properties": {
+            "files": {"type": "array", "minItems": 1, "maxItems": UPLOAD_MAX_FILE_COUNT,
+                      "items": {"type": "string", "format": "binary"}},
+        },
+    }}}}},
+)
+async def upload_forecast(request: Request) -> dict:
+    config: Settings = request.app.state.settings
+    if not config.upload_forecast_enabled:
+        raise HTTPException(503, "File scoring is disabled. Start the local API with HELIOGUARD_UPLOAD_FORECAST_ENABLED=true.")
+    if request.headers.get("sec-fetch-site") == "cross-site":
+        raise HTTPException(403, "Open the HelioGuard dashboard on the same site as the API to upload files.")
+    if request.headers.get("content-type", "").split(";", 1)[0].lower() != "multipart/form-data":
+        raise HTTPException(415, "Submit NOAA NetCDF files as multipart form data.")
+    try:
+        from python_multipart.exceptions import FormParserError
+        from helioguard.service.upload_forecast import UploadInputError, UploadModelError, score_upload
+    except ImportError as error:
+        raise HTTPException(503, "Install HelioGuard with the upload extra to score NOAA files.") from error
+
+    try:
+        async with request.form(max_files=UPLOAD_MAX_FILE_COUNT, max_fields=0) as form:
+            files = form.getlist("files")
+            if not files or len(files) != len(form.multi_items()) or any(
+                not isinstance(file, UploadFile) or not file.filename or not file.size for file in files
+            ):
+                raise HTTPException(422, "Select one to eight nonempty NOAA NetCDF files.")
+            if sum(file.size for file in files) > UPLOAD_MAX_FILE_BYTES:
+                raise HTTPException(413, "Select NOAA files totaling 48 MiB or less.")
+            return await run_in_threadpool(
+                score_upload, [(file.filename, file.file) for file in files],
+                manifest_path=config.upload_forecast_manifest_path,
+                manifest_sha256=config.upload_forecast_manifest_sha256,
+            )
+    except UploadInputError as error:
+        raise HTTPException(422, str(error)) from error
+    except UploadModelError as error:
+        raise HTTPException(503, str(error)) from error
+    except ImportError as error:
+        raise HTTPException(503, "Install HelioGuard with the upload extra to score NOAA files.") from error
+    except (MultiPartException, FormParserError) as error:
+        raise HTTPException(400, "The upload form could not be read. Select up to eight files and try again.") from error
+
+
 def create_app(config: Settings | None = None) -> FastAPI:
     config = config or Settings()
     application = FastAPI(title=config.application_name, description=DESCRIPTION, version=API_VERSION)
     application.state.settings = config
     if config.allowed_origins:
-        application.add_middleware(CORSMiddleware, allow_origins=list(config.allowed_origins), allow_methods=["GET"])
+        application.add_middleware(CORSMiddleware, allow_origins=list(config.allowed_origins), allow_methods=["GET", "POST"])
 
     @application.exception_handler(sqlite3.Error)
     async def storage_failure(_request: Request, _error: sqlite3.Error) -> JSONResponse:

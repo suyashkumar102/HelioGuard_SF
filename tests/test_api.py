@@ -60,6 +60,7 @@ def test_api_documentation(client):
         "/api/v1/warning-preview",
         "/api/v1/replays/{run_id}",
         "/api/v1/verification/{run_id}",
+        "/api/v1/upload-forecast",
     }
 
 

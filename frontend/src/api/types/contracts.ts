@@ -50,6 +50,33 @@ const explanationSchema = z.object({
   })),
 });
 
+const unitFraction = z.number().min(0).max(1);
+export const uploadForecastSchema = z.object({
+  scope: z.literal("historical_upload"),
+  target_id: z.literal("goes_m1_onset_24h"),
+  issued_at_utc: z.string(),
+  horizon_end_utc: z.string(),
+  window_start_utc: z.string(),
+  window_end_utc: z.string(),
+  assumed_lag_minutes: z.number(),
+  model_id: z.string(),
+  model_fit_complete_at_utc: z.string().optional(),
+  manifest_sha256: z.string(),
+  quality: z.enum(["normal", "degraded", "unavailable"]),
+  reasons: z.array(z.string()),
+  coverage_72h: z.object({ xrs_a: unitFraction, xrs_b: unitFraction }),
+  latest_xrs_b_at_utc: z.string().nullable(),
+  latest_xrs_b_flux: z.number().nullable(),
+  peak_xrs_b_24h: z.number().nullable(),
+  probability: unitFraction.nullable(),
+  explanation: explanationSchema.nullable(),
+  applicability: z.object({ outside_training_p01_p99: z.array(z.string()) }).optional(),
+  files: z.array(z.object({
+    name: z.string(), sha256: z.string(), start_utc: z.string(), end_utc: z.string(),
+  })),
+});
+export type UploadForecast = z.infer<typeof uploadForecastSchema>;
+
 export const forecastSchema = z.object({
   forecast_id: z.string(),
   run_id: z.string(),

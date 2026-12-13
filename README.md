@@ -110,6 +110,7 @@ Open the [interactive API documentation](http://127.0.0.1:8000/docs) once the se
 | `GET /api/v1/cases/{slug}` | Pinned forecast, persistence and issue-time trace. A verified outcome requires `view=scored` and an eligible `as_of` timestamp. |
 | `GET /api/v1/info` | Project metadata and configured forecast horizon. |
 | `GET /api/v1/status` | Runtime component readiness. The current service reports `not_initialized` for science components. |
+| `POST /api/v1/upload-forecast` | Score one or more operational GOES-18 NetCDF files when local upload scoring is enabled. |
 | `GET /openapi.json` | Machine-readable API schema. |
 
 The default API configuration needs no credentials. For local overrides, copy [`.env.example`](.env.example) to `.env` in the repository root. Environment variables take precedence. `HELIOGUARD_FEATURE_WINDOWS_MINUTES` takes a JSON array of minutes.
@@ -134,9 +135,24 @@ $env:HELIOGUARD_REPLAY_CONTEXT_HOURS = "168"
 
 This default workflow records observations and monitoring attempts as `live-goes-xrs-v0`. Open history from the Live page. [Live monitoring](http://127.0.0.1:8000/live) · [Dashboard setup and browser test](frontend/README.md) · [Reproduce the archive](docs/GOES_ARCHIVE_DEVELOPMENT.md#reproduce-and-inspect)
 
+### Score local NOAA files
+
+Build the dashboard and start the local demo from the repository root.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[upload]"
+npm --prefix frontend ci
+npm --prefix frontend run build
+.\.venv\Scripts\python.exe scripts\run_judges.py
+```
+
+Open the URL printed by the launcher. On **Live**, expand **Score uploaded NOAA files** and select three consecutive daily [GOES-18 operational XRS NetCDF files](https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes18/l2/data/xrsf-l2-avg1m/) together. The form accepts daily or annual files, including duplicate-download suffixes such as `(1)`, with up to eight files totaling 48 MiB.
+
+The model scores the latest reconstructed hourly issue when the inputs supply enough usable XRS-B history and the issue is after the model's July 31, 2025 UTC cutoff. The response includes the forecast window, input coverage, model drivers, file hashes, and the fitted model's identity and timestamp. Uploads run independently of the live forecast ledger.
+
 ### Run experimental GOES-18 forecasts
 
-Use the separate ledger and exact pins for the parent manifest, model JSON and source compatibility report. Start the collector in experimental mode and point the API at the same experimental ledger. The collector checks current source, coverage, age, available features and quiet-window eligibility before issuing. Fresh installations can always use the offline replay. [Recovery pins](docs/team/INTEGRATION_PLAN.md#rollback-and-baseline)
+The same launcher starts the NOAA collector alongside the dashboard. It uses the refit and source-compatibility report pinned in `configs/demo-model/` and writes to a separate local live ledger. When the model can score the input, **Explainability** shows the drivers for the saved forecast. The Live tab also shows the reason when data quality or applicability checks withhold a probability.
 
 ### Data, model artifacts and tests
 

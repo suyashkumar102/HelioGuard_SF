@@ -26,3 +26,6 @@ class Settings(BaseSettings):
     web_root: Path | None = None
     warning_preview_path: Path | None = None
     warning_preview_sha256: str | None = None
+    upload_forecast_enabled: bool = False
+    upload_forecast_manifest_path: Path | None = None
+    upload_forecast_manifest_sha256: str | None = None
