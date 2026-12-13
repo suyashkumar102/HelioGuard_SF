@@ -1,5 +1,6 @@
 import { ResearchRiskSummary } from "../ResearchRisk";
 import DriverExperiment from "./DriverExperiment";
+import ForecastLab from "./ForecastLab";
 import { useMemo } from "react";
 import type { ApiAdapter } from "../../api/adapter";
 import type { ForecastRecord } from "../../api/types/contracts";
@@ -121,6 +122,11 @@ function ModelDetails({ record }: { record: ForecastRecord }) {
 }
 
 export default function ExplainabilityView({ adapter }: ExplainabilityViewProps) {
+  if (adapter.mode === "http" && adapter.getForecastLab) return <ForecastLab adapter={adapter} />;
+  return <FixtureExplanation adapter={adapter} />;
+}
+
+function FixtureExplanation({ adapter }: ExplainabilityViewProps) {
   const request = useMemo(() => (signal: AbortSignal) => (
     adapter.mode === "http" ? adapter.getLatest(signal) : adapter.getLatest()
   ), [adapter]);

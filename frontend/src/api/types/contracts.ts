@@ -142,6 +142,39 @@ export const forecastSchema = z.object({
   experimental_compatibility_sha256: z.string().nullable().optional(),
 });
 
+const labFeature = z.object({
+  name: z.string(), label: z.string(), meaning: z.string(), group: z.string(), window_minutes: z.number(),
+  unit: z.enum(["count", "log10 W/m2"]), value: z.number(), standardized_value: z.number(),
+  contribution: z.number(), reference_low: z.number(), reference_high: z.number(), outside_reference: z.boolean(),
+});
+export type LabFeature = z.infer<typeof labFeature>;
+const labDetail = z.object({
+  features: z.array(labFeature), groups: z.array(z.object({ feature_group: z.string(), value: z.number() })),
+  starting_score: z.number(), raw_score: z.number(), uncalibrated_probability: z.number(),
+  probability: z.number(), calibration_slope: z.number(), calibration_intercept: z.number(),
+  input_channels: z.array(z.string()), probability_parity_error: z.number(),
+  scenario_support: z.number(), scenario_unavailable_reason: z.string().nullable(),
+  research_threshold: z.number(), snapshot_id: z.string(), manifest_sha256: z.string(), compatibility_sha256: z.string(),
+  scenarios: z.array(z.object({
+    id: z.string(), observed_at_utc: z.string(), label: z.string(), probability: z.number(),
+    change_pp: z.number(), risk: researchRiskSchema, crosses_research_threshold: z.boolean(),
+    features: z.array(labFeature),
+  })),
+  evolution: z.object({
+    issued_at_utc: z.string(), probability: z.number(), probability_delta_pp: z.number(),
+    raw_score: z.number(), risk: researchRiskSchema, quality: z.string().nullable(),
+    changes: z.array(z.object({ name: z.string(), label: z.string(), previous_value: z.number(),
+      value: z.number(), change: z.number() })),
+  }).nullable(),
+});
+export type LabDetail = z.infer<typeof labDetail>;
+export const forecastLabSchema = envelopeSchema.extend({
+  forecast: forecastSchema.nullable(), risk: researchRiskSchema.nullable(),
+  choices: z.array(z.object({ forecast_id: z.string(), issued_at_utc: z.string(), probability: z.number().nullable() })),
+  detail: labDetail.nullable(), advisories: z.array(researchAdvisorySchema), unavailable_reason: z.string().nullable(),
+});
+export type ForecastLab = z.infer<typeof forecastLabSchema>;
+
 export const latestForecastSchema = envelopeSchema.extend({
   risk: researchRiskSchema.optional(),
   forecast: forecastSchema.nullable(),

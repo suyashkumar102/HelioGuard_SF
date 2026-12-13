@@ -116,7 +116,7 @@ def _event(record, key, kind, reason, at, risk):
 
 def advisory_history(ledger, run_id, as_of, cuts):
     """Materialize reproducible research events from saved issue and outcome clocks."""
-    policy = "research-v1:" + sha256(json.dumps(cuts).encode()).hexdigest()[:12]
+    policy = _research_policy_id(cuts)
     db = ledger.connection
     with ledger.transaction(write=True):
         db.execute("""CREATE TABLE IF NOT EXISTS research_advisories (
@@ -187,9 +187,20 @@ def advisory_history(ledger, run_id, as_of, cuts):
                 ON CONFLICT(run_id, policy) DO UPDATE SET issued=excluded.issued
                 WHERE excluded.issued > research_advisory_cursor.issued""",
                        (run_id, policy, clock_key(records[-1]["issued_at_utc"])))
-        rows = db.execute("""SELECT payload, resolved FROM research_advisories
-            WHERE run_id=? AND policy=? AND issued <= ? ORDER BY issued DESC, event_key LIMIT 100""",
-                          (run_id, policy, clock_key(as_of))).fetchall()
+        return read_advisories(ledger, run_id, as_of, cuts)
+
+
+def _research_policy_id(cuts):
+    return "research-v1:" + sha256(json.dumps(cuts).encode()).hexdigest()[:12]
+
+
+def read_advisories(ledger, run_id, as_of, cuts):
+    db = ledger.connection
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_advisories'").fetchone():
+        return []
+    rows = db.execute("""SELECT payload, resolved FROM research_advisories
+        WHERE run_id=? AND policy=? AND issued <= ? ORDER BY issued DESC, event_key LIMIT 100""",
+                      (run_id, _research_policy_id(cuts), clock_key(as_of))).fetchall()
     result = []
     for row in rows:
         event = json.loads(row["payload"])

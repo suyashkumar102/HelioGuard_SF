@@ -53,6 +53,7 @@ def test_api_documentation(client):
         "/api/v1/status",
         "/api/v1/observations",
         "/api/v1/forecasts/latest",
+        "/api/v1/forecast-lab",
         "/api/v1/forecasts",
         "/api/v1/live-history/{run_id}",
         "/api/v1/cases/{slug}",

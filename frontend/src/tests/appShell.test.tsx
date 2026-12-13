@@ -53,11 +53,11 @@ describe("HelioGuard page routing", () => {
   });
 
   it.each([
-    ["/explainability", "Why this forecast?"],
+    ["/explainability", "Understand the flare forecast"],
     ["/replay", "Historical Forecast Replay"],
     ["/verification", "Forecast Verification & Model Performance"],
     ["/support", "Supporting Information"],
-  ])("opens the detail route %s with its decorative backdrop", async (path, title) => {
+  ])("opens the detail route %s", async (path, title) => {
     window.history.replaceState(null, "", path);
     render(<App />);
     expect(await screen.findByRole("heading", { name: title })).toBeInTheDocument();
@@ -74,7 +74,9 @@ describe("HelioGuard page routing", () => {
       expect(screen.getByRole("link", { name: "NOAA X-ray flux archive" })).toHaveAttribute("href", expect.stringContaining("noaa.gov"));
       expect(screen.getByText(/missed all four/)).toBeInTheDocument();
     }
-    expect(document.querySelector(".feature-detail-backdrop")).toHaveAttribute("aria-hidden", "true");
+    const backdrop = document.querySelector(".feature-detail-backdrop");
+    if (path === "/explainability") expect(backdrop).toBeNull();
+    else expect(backdrop).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByRole("link", { name: /main page/i })).toHaveAttribute("href", "/");
     expect(document.querySelector(".landing-shell")).toBeNull();
   });

@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     upload_forecast_enabled: bool = False
     upload_forecast_manifest_path: Path | None = None
     upload_forecast_manifest_sha256: str | None = None
+    forecast_lab_snapshot_dir: Path = Path("data/raw/p45-live-refit/snapshots")
+    forecast_lab_scenario_source: Path | None = None
+    forecast_lab_manifest_path: Path | None = None
+    forecast_lab_manifest_sha256: str | None = None
+    forecast_lab_compatibility_path: Path | None = None
     research_risk_cuts: tuple[float, float, float, float] = RISK_CUTS
 
     @field_validator("research_risk_cuts")

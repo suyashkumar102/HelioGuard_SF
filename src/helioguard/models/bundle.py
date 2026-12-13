@@ -155,6 +155,14 @@ def load_bundle(manifest_path: str | Path, *, expected_sha256: str) -> VerifiedB
     return bundle
 
 
+def standardized_inputs(values, bundle: VerifiedBundle) -> list[float]:
+    return [
+        ((impute if values[name] is None else _number(values[name])) - center) / scale
+        for name, impute, center, scale in zip(bundle.feature_names, bundle.impute,
+                                               bundle.centers, bundle.scales, strict=True)
+    ]
+
+
 def score_issue(feature_row, verified_bundle: VerifiedBundle) -> dict:
     """Score one FeatureRow with immutable transforms and no fitting or external reads."""
     bundle = verified_bundle
@@ -174,11 +182,7 @@ def score_issue(feature_row, verified_bundle: VerifiedBundle) -> dict:
     if bundle.constant is not None:
         estimate = bundle.constant
     else:
-        transformed = [
-            ((impute if values[name] is None else _number(values[name])) - center) / scale
-            for name, impute, center, scale in zip(bundle.feature_names, bundle.impute,
-                                                   bundle.centers, bundle.scales, strict=True)
-        ]
+        transformed = standardized_inputs(values, bundle)
         explanation = linear_explanation(bundle.intercept, bundle.coefficients, transformed, bundle.groups)
         margin = _number(explanation["output_value"])
         estimate = bundle.calibrator.predict(margin) if bundle.calibrator else sigmoid(margin)

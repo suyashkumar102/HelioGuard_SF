@@ -23,7 +23,7 @@ from helioguard.config import Settings
 from helioguard.service.briefing import QUESTIONS, briefing
 from helioguard.service.cases import RUN, case_at, research_ledger
 from helioguard.service.policy_timeline import simulate
-from helioguard.service.research_risk import advisory_history, classify, probability, risk_series
+from helioguard.service.research_risk import advisory_history, classify, probability, read_advisories, risk_series
 from helioguard.service.read import clock_key, envelope, iso_utc, parse_utc, pending_verification, replay_at
 from helioguard.service.storage import Ledger
 
@@ -153,6 +153,41 @@ def latest_forecast(request: Request, ledger: Repository) -> dict:
                                        before=(clock_key(record["issued_at_utc"]), record["forecast_id"]), limit=1)
     risk = classify(record, previous[0] if previous else None, request.app.state.settings.research_risk_cuts)
     return envelope(forecast=record, risk=risk, empty_reason=None)
+
+
+@router.get(f"/api/{API_VERSION}/forecast-lab")
+def forecast_lab(request: Request, ledger: Repository, forecast_id: str | None = Query(None, max_length=96)) -> dict:
+    """Explain persisted live inputs without scoring a new issue or writing outcomes."""
+    config = request.app.state.settings
+    now = datetime.now(UTC)
+    records = [] if config.offline_demo else ledger.forecast_history(mode="live", cutoff=now, limit=24)
+    choices = [{key: row[key] for key in ("forecast_id", "issued_at_utc", "probability")} for row in records]
+    record = next((row for row in records if forecast_id is None or row["forecast_id"] == forecast_id), None)
+    if record is None:
+        return envelope(forecast=None, choices=choices, risk=None, detail=None, advisories=[],
+                        unavailable_reason="No saved live issue is available for this selection.")
+    earlier = ledger.forecast_history(run_id=record["run_id"], mode="live",
+                                      before=(clock_key(record["issued_at_utc"]), record["forecast_id"]), limit=1)
+    previous = earlier[0] if earlier else None
+    risk = classify(record, previous, config.research_risk_cuts)
+    if record["probability"] is None:
+        detail, reason = None, "The collector withheld the probability for this issue."
+    else:
+        try:
+            from helioguard.service.forecast_lab import forecast_details
+        except ImportError:
+            detail, reason = None, "The local model inspection dependencies are unavailable."
+        else:
+            detail, reason = forecast_details(record, previous, snapshot_root=config.forecast_lab_snapshot_dir,
+                                              scenario_source=config.forecast_lab_scenario_source, cuts=config.research_risk_cuts,
+                                              manifest_path=config.forecast_lab_manifest_path,
+                                              manifest_sha256=config.forecast_lab_manifest_sha256,
+                                              compatibility_path=config.forecast_lab_compatibility_path)
+    advisories = [event for event in read_advisories(ledger, record["run_id"], now, config.research_risk_cuts)
+                  if event["forecast_id"] == record["forecast_id"]
+                  or (record["forecast_id"] == records[0]["forecast_id"] and event["status"] == "active")]
+    return envelope(forecast=record, choices=choices, risk=risk, detail=detail, advisories=advisories,
+                    unavailable_reason=reason)
 
 
 @router.get(f"/api/{API_VERSION}/live-history/{{run_id}}")

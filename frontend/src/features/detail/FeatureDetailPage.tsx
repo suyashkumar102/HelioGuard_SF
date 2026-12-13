@@ -28,8 +28,8 @@ const details: Record<DetailRoute, {
   },
   explainability: {
     number: "02",
-    title: "Why this forecast?",
-    description: "See how recent NOAA X-ray measurements shaped the predicted chance of a solar flare.",
+    title: "Understand the flare forecast",
+    description: "See what the satellite readings tell us about the chance of a strong solar flare.",
   },
   replay: {
     number: "03",
@@ -60,7 +60,7 @@ export default function FeatureDetailPage({ route, adapter, onNavigate }: Featur
       data-feature={route}
       aria-labelledby="feature-detail-title"
     >
-      <div className="feature-detail-backdrop feature-detail-backdrop--artwork" aria-hidden="true">
+      {!isExplainability && <div className="feature-detail-backdrop feature-detail-backdrop--artwork" aria-hidden="true">
         <img
           key={route}
           src={artwork.small}
@@ -70,7 +70,7 @@ export default function FeatureDetailPage({ route, adapter, onNavigate }: Featur
           alt=""
         />
         <div className="feature-detail-shade" />
-      </div>
+      </div>}
 
       <header className="feature-detail-heading">
         <RouteLink to="home" onNavigate={onNavigate} className="detail-back-link">
@@ -96,7 +96,7 @@ export default function FeatureDetailPage({ route, adapter, onNavigate }: Featur
           <Support />
         )}
       </section>
-      <footer className="feature-detail-credit">{artwork.caption}</footer>
+      {!isExplainability && <footer className="feature-detail-credit">{artwork.caption}</footer>}
     </main>
   );
 }
