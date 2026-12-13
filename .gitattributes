@@ -3,3 +3,4 @@
 /configs/data/operational-editions-v1*.json text eol=lf
 /configs/data/composite-check-v1*.json text eol=lf
 /configs/science/*.json text eol=lf
+/configs/demo-model/*.json text eol=lf

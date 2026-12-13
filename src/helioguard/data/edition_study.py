@@ -20,6 +20,7 @@ from .bulletins import read_daily_events
 from .e01 import _capture
 from .events import is_m1_plus
 from .labels import CatalogEvent, HORIZON, OutcomeLabel, build_outcome_label
+from .operational_xrs import screened_bands
 from .records import CoverageWindow, TARGET_ID, hourly_issues
 from .xrs import MINUTE, Observation
 
@@ -114,16 +115,8 @@ def read_tape() -> MinuteTape:
                 raise ValueError("XRS files overlap or leave an unmarked gap")
             previous = last
             start = start or begin
-            electron = data["electron_correction_flag"][:].filled(65535)
-            for band, significant in (("xrsa", 8), ("xrsb", 16)):
-                variable = data[band + "_flux"]
-                if variable.units != "W/m2":
-                    raise ValueError("Unexpected irradiance units")
-                flux = variable[:].filled(np.nan).astype(np.float64)
-                # Exclude bad, eclipse and interpolated minutes, invalid/decaying
-                # electron correction and significant contamination in this band.
-                mask = (data[band + "_flag"][:].filled(255) == 0) & ((electron & (7 | significant)) == 0)
-                arrays[band].append(np.where(mask & np.isfinite(flux) & (flux > 0), flux, np.nan))
+            for band, values in zip(arrays, screened_bands(data), strict=True):
+                arrays[band].append(values)
     return MinuteTape(start, np.concatenate(arrays["xrsa"]), np.concatenate(arrays["xrsb"]),
                       f"goes18-op-lag{DELAY}:{digest}", references)
 

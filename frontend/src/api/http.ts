@@ -7,6 +7,7 @@ import {
   liveHistorySchema,
   observationsSchema,
   replaySchema,
+  uploadForecastSchema,
   verificationResponseSchema,
   warningPreviewSchema,
   type WarningPreviewResponse,
@@ -14,6 +15,7 @@ import {
   type LiveHistory,
   type Observations,
   type Replay,
+  type UploadForecast,
   type Verification,
 } from "./types/contracts";
 import { parseContract } from "./parser";
@@ -52,6 +54,7 @@ export interface HttpAdapter {
   getLatest(signal: AbortSignal): Promise<LatestForecast>;
   getLiveHistory(runId: string, signal: AbortSignal): Promise<LiveHistory>;
   getObservations(start: string, end: string, signal: AbortSignal): Promise<Observations>;
+  scoreUploadedForecast(files: readonly File[], signal: AbortSignal): Promise<UploadForecast>;
   getReplay(runId: string, asOf: string, view: "as_issued" | "scored", signal: AbortSignal): Promise<Replay>;
   getVerification(runId: string, signal: AbortSignal): Promise<Verification>;
   getWarningPreview(signal: AbortSignal): Promise<WarningPreviewResponse>;
@@ -96,6 +99,16 @@ export function createHttpAdapter(baseUrl = ""): HttpAdapter {
         throw new HttpAdapterError("Live history is not for the requested run");
       }
       return result;
+    },
+    async scoreUploadedForecast(files, signal) {
+      const form = new FormData();
+      files.forEach((file) => form.append("files", file));
+      const response = await fetch(`${base}/api/v1/upload-forecast`, { method: "POST", body: form, signal });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new HttpAdapterError(typeof body?.detail === "string" ? body.detail : `Upload failed (HTTP ${response.status}).`);
+      }
+      return parseContract(uploadForecastSchema, body, "Uploaded GOES forecast");
     },
     async getWarningPreview(signal) {
       const response = await fetch(`${base}/api/v1/warning-preview`, { signal });

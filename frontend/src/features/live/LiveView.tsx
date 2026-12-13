@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { ApiAdapter } from "../../api/adapter";
+import UploadForecast from "./UploadForecast";
 import type { LiveHistory, Observations, Observation } from "../../api/types/contracts";
 import { useAbortableRequest } from "../../hooks/useAbortableRequest";
 import { isUsableFlux, selectObservationRevisions, sourceSwitches, splitAtMissingIntervals, validBandPoints } from "./chart";
@@ -217,6 +218,7 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
           {experimental && <small>Experimental forecast · Prospective validation pending · Public warnings disabled</small>}
         </section>
       </div>
+      {adapter.mode === "http" && <UploadForecast adapter={adapter} formatUtc={formatUtc} />}
       <div className="live-analysis">
         <section className="flux-panel"><h2>GOES X-ray flux</h2><p>Solar X-ray brightness over time · W/m² · logarithmic scale</p>
           <div className="flux-controls">
