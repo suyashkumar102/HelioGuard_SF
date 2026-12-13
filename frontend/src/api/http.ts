@@ -1,5 +1,7 @@
 import {
   caseSchema,
+  casePolicySchema,
+  type CasePolicy,
   caseBriefingSchema,
   type CaseBriefingResponse,
   type ForecastCase,
@@ -50,6 +52,7 @@ async function readJson(response: Response, signal: AbortSignal): Promise<unknow
 export interface HttpAdapter {
   mode: "http";
   getCase(slug: string, signal: AbortSignal, reviewAt?: string): Promise<ForecastCase>;
+  getCasePolicy?(slug: string, cut: number, confirmation: number, cooldown: number, signal: AbortSignal): Promise<CasePolicy>;
   getCaseBriefing(slug: string, intent: string, signal: AbortSignal): Promise<CaseBriefingResponse>;
   getLatest(signal: AbortSignal): Promise<LatestForecast>;
   getLiveHistory(runId: string, signal: AbortSignal): Promise<LiveHistory>;
@@ -87,6 +90,11 @@ export function createHttpAdapter(baseUrl = ""): HttpAdapter {
       const query = new URLSearchParams({ intent });
       const response = await fetch(`${base}/api/v1/cases/${encodeURIComponent(slug)}/briefing?${query}`, { signal });
       return parseContract(caseBriefingSchema, await readJson(response, signal), "Historical briefing");
+    },
+    async getCasePolicy(slug, cut, confirmation, cooldown, signal) {
+      const query = new URLSearchParams({ cut: String(cut), confirmation: String(confirmation), cooldown: String(cooldown) });
+      const response = await fetch(`${base}/api/v1/cases/${encodeURIComponent(slug)}/research-policy?${query}`, { signal });
+      return parseContract(casePolicySchema, await readJson(response, signal), "Historical advisory simulation");
     },
     async getLatest(signal) {
       const response = await fetch(`${base}/api/v1/forecasts/latest`, { signal });

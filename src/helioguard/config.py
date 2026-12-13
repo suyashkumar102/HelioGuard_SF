@@ -3,8 +3,9 @@
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import Field, PositiveInt
+from pydantic import Field, PositiveInt, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from helioguard.service.research_risk import RISK_CUTS
 
 
 class Settings(BaseSettings):
@@ -29,3 +30,12 @@ class Settings(BaseSettings):
     upload_forecast_enabled: bool = False
     upload_forecast_manifest_path: Path | None = None
     upload_forecast_manifest_sha256: str | None = None
+    research_risk_cuts: tuple[float, float, float, float] = RISK_CUTS
+
+    @field_validator("research_risk_cuts")
+    @classmethod
+    def ordered_research_cuts(cls, cuts):
+        low, moderate, elevated, high = cuts
+        if not 0 < low < moderate < elevated < high < 1:
+            raise ValueError("Research risk cutoffs must be strictly increasing between 0 and 1")
+        return cuts

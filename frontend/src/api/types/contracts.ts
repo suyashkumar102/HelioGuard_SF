@@ -77,6 +77,39 @@ export const uploadForecastSchema = z.object({
 });
 export type UploadForecast = z.infer<typeof uploadForecastSchema>;
 
+const researchRiskSchema = z.object({
+  level: z.enum(["low", "moderate", "elevated", "high", "very_high", "unavailable"]),
+  lower: z.number().nullable(), upper: z.number().nullable(),
+  previous_probability: z.number().nullable(), previous_issued_at_utc: z.string().nullable(),
+  change_pp: z.number().nullable(),
+  largest_driver_change: z.object({ feature_group: z.string(), change: z.number() }).nullable(),
+  trend: z.enum(["increasing", "decreasing", "stable", "unavailable"]),
+});
+export type ResearchRisk = z.infer<typeof researchRiskSchema>;
+
+const researchAdvisorySchema = z.object({
+  event_key: z.string(), forecast_id: z.string(), title: z.string(), severity: z.string(), reason: z.string(),
+  issued_at_utc: z.string(), probability: z.number().nullable(),
+  forecast_start_utc: z.string(), forecast_end_utc: z.string(),
+  risk_level: researchRiskSchema.shape.level, observation_quality: z.string().nullable(),
+  snapshot_id: z.string().nullable(), resolved_at_utc: z.string().nullable(),
+  status: z.enum(["active", "resolved", "verified"]),
+});
+export type ResearchAdvisory = z.infer<typeof researchAdvisorySchema>;
+
+const policyEpisodeSchema = z.object({ episode_id: z.string(), start_utc: z.string(), end_utc: z.string() });
+const policyLaneSchema = z.object({
+  episodes: z.array(policyEpisodeSchema), active_at_issue: policyEpisodeSchema.nullable(),
+  covered_hours: z.number().int(), cooldown_suppressed_hours: z.number().int(),
+});
+export type PolicyLane = z.infer<typeof policyLaneSchema>;
+export const casePolicySchema = envelopeSchema.extend({
+  forecast_id: z.string(), issue_at_utc: z.string(), lookback_start_utc: z.string(),
+  issued_hours: z.number().int(), scored_hours: z.number().int(),
+  lanes: z.object({ fixed: policyLaneSchema, renew: policyLaneSchema }),
+});
+export type CasePolicy = z.infer<typeof casePolicySchema>;
+
 export const forecastSchema = z.object({
   forecast_id: z.string(),
   run_id: z.string(),
@@ -110,6 +143,7 @@ export const forecastSchema = z.object({
 });
 
 export const latestForecastSchema = envelopeSchema.extend({
+  risk: researchRiskSchema.optional(),
   forecast: forecastSchema.nullable(),
   empty_reason: z.enum(["no_forecast"]).nullable(),
 });
@@ -163,6 +197,7 @@ export const outcomeSchema = z.object({
 });
 
 export const caseSchema = envelopeSchema.extend({
+  risk: researchRiskSchema.optional(),
   slug: z.string(),
   forecast: forecastSchema.extend({ mode: z.literal("hindcast"), probability: z.number().min(0).max(1) }),
   persistence_probability: z.number().min(0).max(1),
@@ -184,6 +219,7 @@ export const caseSchema = envelopeSchema.extend({
 export type ForecastCase = z.infer<typeof caseSchema>;
 
 export const replaySchema = envelopeSchema.extend({
+  risk_by_forecast: z.record(z.string(), researchRiskSchema).optional(),
   run_id: z.string(),
   replay_kind: z.enum(["archive", "hindcast", "illustration"]),
   as_of_utc: z.string(),
@@ -195,6 +231,8 @@ export const replaySchema = envelopeSchema.extend({
 });
 
 export const liveHistorySchema = envelopeSchema.extend({
+  risk_by_forecast: z.record(z.string(), researchRiskSchema).optional(),
+  research_advisories: z.array(researchAdvisorySchema).optional(),
   run_id: z.string(),
   forecasts: z.array(forecastSchema),
   outcomes: z.array(outcomeSchema),

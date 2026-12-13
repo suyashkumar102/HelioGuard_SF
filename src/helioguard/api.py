@@ -22,6 +22,8 @@ from starlette.formparsers import MultiPartException
 from helioguard.config import Settings
 from helioguard.service.briefing import QUESTIONS, briefing
 from helioguard.service.cases import RUN, case_at, research_ledger
+from helioguard.service.policy_timeline import simulate
+from helioguard.service.research_risk import advisory_history, classify, probability, risk_series
 from helioguard.service.read import clock_key, envelope, iso_utc, parse_utc, pending_verification, replay_at
 from helioguard.service.storage import Ledger
 
@@ -144,16 +146,26 @@ def latest_forecast(request: Request, ledger: Repository) -> dict:
     if request.app.state.settings.offline_demo:
         return envelope(forecast=None, empty_reason="no_forecast", offline_demo=True)
     items = ledger.forecast_history(mode="live", cutoff=datetime.now(UTC), limit=1)
-    return envelope(forecast=items[0] if items else None, empty_reason=None if items else "no_forecast")
+    if not items:
+        return envelope(forecast=None, empty_reason="no_forecast")
+    record = items[0]
+    previous = ledger.forecast_history(run_id=record["run_id"], mode="live",
+                                       before=(clock_key(record["issued_at_utc"]), record["forecast_id"]), limit=1)
+    risk = classify(record, previous[0] if previous else None, request.app.state.settings.research_risk_cuts)
+    return envelope(forecast=record, risk=risk, empty_reason=None)
 
 
 @router.get(f"/api/{API_VERSION}/live-history/{{run_id}}")
-def live_history(run_id: str, ledger: Repository) -> dict:
+def live_history(request: Request, run_id: str, ledger: Repository) -> dict:
     if run_id == RUN or ledger.run(run_id) is None:
         raise HTTPException(status_code=404, detail="unknown forecast run")
     as_of = datetime.now(UTC)
-    forecasts = ledger.forecast_history(run_id=run_id, mode="live", cutoff=as_of, limit=72)
-    return envelope(run_id=run_id, forecasts=list(reversed(forecasts)), outcomes=ledger.outcomes_at(forecasts, as_of))
+    forecasts = list(reversed(ledger.forecast_history(run_id=run_id, mode="live", cutoff=as_of, limit=72)))
+    cuts = request.app.state.settings.research_risk_cuts
+    return envelope(run_id=run_id, forecasts=forecasts,
+                    outcomes=ledger.outcomes_at(forecasts, as_of), risk_by_forecast=risk_series(forecasts, cuts),
+                    research_advisories=(advisory_history(ledger, run_id, as_of, cuts)
+                                         if run_id == "live-goes18-experimental-v1" else []))
 
 
 @router.get(f"/api/{API_VERSION}/forecasts")
@@ -177,7 +189,7 @@ def forecasts(
 
 
 @router.get(f"/api/{API_VERSION}/cases/{{slug}}")
-def guided_case(slug: str, view: str = "as_issued", as_of: str | None = None) -> dict:
+def guided_case(request: Request, slug: str, view: str = "as_issued", as_of: str | None = None) -> dict:
     if view not in {"as_issued", "scored"} or (view == "scored" and as_of is None):
         raise HTTPException(status_code=422, detail="choose as_issued or supply a scored UTC cursor")
     cursor = _parse_clock(as_of) if as_of is not None else None
@@ -186,16 +198,60 @@ def guided_case(slug: str, view: str = "as_issued", as_of: str | None = None) ->
             case = case_at(study, slug, cursor, scored=view == "scored")
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-    if case is None:
-        raise HTTPException(status_code=404, detail="unknown research case")
-    return case
+        if case is None:
+            raise HTTPException(status_code=404, detail="unknown research case")
+        record = case["forecast"]
+        earlier = study.forecast_history(run_id=RUN, before=(clock_key(record["issued_at_utc"]), record["forecast_id"]), limit=1)
+    risk = classify(record, earlier[0] if earlier else None, request.app.state.settings.research_risk_cuts)
+    return {**case, "risk": risk}
+
+
+@router.get(f"/api/{API_VERSION}/cases/{{slug}}/research-policy")
+def case_research_policy(slug: str, cut: float = Query(.35, ge=.20, le=.70),
+                         confirmation: int = Query(2, ge=1, le=3),
+                         cooldown: int = Query(6, ge=0, le=24)) -> dict:
+    with closing(_research()) as study:
+        case = case_at(study, slug, None, scored=False)
+        if case is None:
+            raise HTTPException(status_code=404, detail="unknown research case")
+        forecast = case["forecast"]
+        issue = parse_utc(forecast["issued_at_utc"])
+        start = issue - timedelta(hours=168)
+        records = list(reversed(study.forecast_history(run_id=RUN, mode="hindcast", start=start, cutoff=issue, limit=169)))
+    keys = [row["nominal_issue_at_utc"] for row in records]
+    scores = {key: probability(row) if row["bundle_id"] == forecast["bundle_id"] else None
+              for key, row in zip(keys, records, strict=True)}
+    lanes = {}
+    for name, renew in (("fixed", False), ("renew", True)):
+        timeline = list(simulate(keys, scores, cut=cut, confirmation=confirmation, cooldown=cooldown,
+                                 renew=renew, parse=parse_utc))
+        episodes = []
+        active = None
+        for row in timeline:
+            stamp = parse_utc(row["issue_id"])
+            if active is not None and active["episode_id"] != row["episode_id"]:
+                active["end_utc"] = iso_utc(min(stamp, parse_utc(active["end_utc"])))
+                active = None
+            if row["trigger"] == "start":
+                active = {"episode_id": row["episode_id"], "start_utc": row["issue_id"],
+                          "end_utc": iso_utc(stamp + timedelta(hours=24))}
+                episodes.append(active)
+        active_id = timeline[-1]["episode_id"] if timeline else None
+        lanes[name] = {
+            "episodes": episodes, "active_at_issue": next((row for row in episodes if row["episode_id"] == active_id), None),
+            "covered_hours": sum(row["active"] for row in timeline),
+            "cooldown_suppressed_hours": sum(row["suppressed"] for row in timeline),
+        }
+    return envelope(forecast_id=forecast["forecast_id"], issue_at_utc=forecast["issued_at_utc"],
+                    lookback_start_utc=iso_utc(start), issued_hours=len(keys),
+                    scored_hours=sum(value is not None for value in scores.values()), lanes=lanes)
 
 
 @router.get(f"/api/{API_VERSION}/cases/{{slug}}/briefing")
-def case_briefing(slug: str, intent: str, view: str = "as_issued", as_of: str | None = None) -> dict:
+def case_briefing(request: Request, slug: str, intent: str, view: str = "as_issued", as_of: str | None = None) -> dict:
     if intent not in QUESTIONS:
         raise HTTPException(status_code=422, detail="unknown briefing question")
-    return briefing(guided_case(slug, view, as_of), intent)
+    return briefing(guided_case(request, slug, view, as_of), intent)
 
 
 @router.get(f"/api/{API_VERSION}/warning-preview")
@@ -227,7 +283,8 @@ def replay(request: Request, run_id: str, as_of: str, ledger: Repository, view: 
         run = ledger.run(run_id)
         if run is None:
             raise HTTPException(status_code=404, detail="unknown replay run")
-        return replay_at(ledger, run, cutoff, span, scored=view == "scored")
+        result = replay_at(ledger, run, cutoff, span, scored=view == "scored")
+    return {**result, "risk_by_forecast": risk_series(result["forecasts"], request.app.state.settings.research_risk_cuts)}
 
 
 @router.get(f"/api/{API_VERSION}/verification/{{run_id}}")

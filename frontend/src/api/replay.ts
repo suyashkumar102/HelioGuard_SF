@@ -33,6 +33,10 @@ export function filterReplayAtCursor(replay: Replay, cursorMs: number, view: Rep
       || left.band.localeCompare(right.band),
     ),
     forecasts,
+    ...(replay.risk_by_forecast && {
+      risk_by_forecast: Object.fromEntries(Object.entries(replay.risk_by_forecast)
+        .filter(([forecastId]) => forecastsById.has(forecastId))),
+    }),
     advisories: replay.advisories.filter((advisory) =>
       forecastsById.has(advisory.forecast_id) && timestampIsAtOrBefore(advisory.triggered_at_utc, cursorMs),
     ),

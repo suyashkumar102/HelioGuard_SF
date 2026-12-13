@@ -5,6 +5,7 @@ import { filterReplayAtCursor } from "../../api/replay";
 import type { Replay } from "../../api/types/contracts";
 import { useAbortableRequest } from "../../hooks/useAbortableRequest";
 import { formatUtc } from "../live/LiveView";
+import { ResearchRiskSummary } from "../ResearchRisk";
 import EarthDaylight from "./EarthDaylight";
 import ReplayTimeline from "./ReplayTimeline";
 
@@ -354,6 +355,8 @@ export default function ReplayView({ adapter }: ReplayViewProps) {
                         : "Not provided"}
                     </span>
                     <span>Input cutoff: {formatUtc(forecast.input_cutoff_utc)} · Horizon ends: {formatUtc(forecast.horizon_end_utc)}</span>
+                    {replay.risk_by_forecast?.[forecast.forecast_id] &&
+                      <ResearchRiskSummary risk={replay.risk_by_forecast[forecast.forecast_id]} horizonEnd={forecast.horizon_end_utc} />}
                     {forecast.applicability?.scope === "hindcast_only" && (
                       <details className="research-explanation">
                         <summary>Research model and forecast drivers</summary>

@@ -42,6 +42,15 @@ def test_pinned_forecast_no_early_reveal(app, slug, probability, persistence, on
             assert parse_utc(sample["bucket_end_utc"]) <= parse_utc(sample["available_at_utc"]) <= cutoff
             assert sample["satellite_id"] == "GOES-18"
         review = parse_utc(case["review_at_utc"])
+        policy = client.get(f"{path}/research-policy")
+        assert policy.status_code == 200
+        simulation = policy.json()
+        assert simulation["forecast_id"] == record["forecast_id"]
+        assert simulation["scored_hours"] > 0
+        assert set(simulation["lanes"]) == {"fixed", "renew"}
+        for lane in simulation["lanes"].values():
+            assert all(parse_utc(window["start_utc"]) <= issue for window in lane["episodes"])
+        assert onset not in policy.text and flare not in policy.text
         assert case["result"] is None
         assert client.get(path, params={"view": "scored"}).status_code == 422
         assert client.get(path, params={"as_of": (issue - timedelta(seconds=1)).isoformat()}).status_code == 422

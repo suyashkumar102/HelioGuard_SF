@@ -1,3 +1,5 @@
+import { ResearchRiskSummary } from "../ResearchRisk";
+import DriverExperiment from "./DriverExperiment";
 import { useMemo } from "react";
 import type { ApiAdapter } from "../../api/adapter";
 import type { ForecastRecord } from "../../api/types/contracts";
@@ -151,6 +153,7 @@ export default function ExplainabilityView({ adapter }: ExplainabilityViewProps)
               Issued <time dateTime={record.issued_at_utc}>{formatUtc(record.issued_at_utc)}</time>
               {record.availability === "degraded" && " · Degraded input quality"}
             </p>
+            {latest.data?.risk && <ResearchRiskSummary risk={latest.data.risk} horizonEnd={record.horizon_end_utc} />}
           </div>
           {record.baseline && (
             <div className="why-baseline">
@@ -187,6 +190,7 @@ export default function ExplainabilityView({ adapter }: ExplainabilityViewProps)
         </article>
       )}
 
+      {record && <DriverExperiment record={record} />}
       {record && <ModelDetails record={record} />}
     </section>
   );

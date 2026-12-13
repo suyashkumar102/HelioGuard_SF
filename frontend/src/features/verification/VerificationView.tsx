@@ -4,6 +4,7 @@ import type { Verification } from "../../api/types/contracts";
 import { useAbortableRequest } from "../../hooks/useAbortableRequest";
 import { ComparisonTable, ResearchEvidence } from "./ResearchEvidence";
 import { WarningPreview } from "./WarningPreview";
+import { STUDY_RUN } from "./ForecastReliability";
 
 interface VerificationViewProps {
   adapter: ApiAdapter;
@@ -20,7 +21,7 @@ function requestVerification(adapter: ApiAdapter, runId: string, signal: AbortSi
 export default function VerificationView({ adapter }: VerificationViewProps) {
   const fixtureRunId = "fixture-evidence-run";
   const [httpRunId, setHttpRunId] = useState(() => new URLSearchParams(window.location.search).get("run")?.trim()
-    ?? (window.location.pathname === "/verification" ? "goes18-research-4e5f108087050724" : ""));
+    ?? (window.location.pathname === "/verification" ? STUDY_RUN : ""));
   const [submittedRunId, setSubmittedRunId] = useState(httpRunId);
   const runId = adapter.mode === "fixture" ? fixtureRunId : submittedRunId;
   const request = useMemo(

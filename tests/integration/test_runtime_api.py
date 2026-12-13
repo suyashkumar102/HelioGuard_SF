@@ -132,6 +132,40 @@ def test_latest_and_keyset_history_read_durable_issues(config):
         assert client.get("/api/v1/forecasts", params={"cursor": first["next_cursor"]}).status_code == 422
 
 
+def test_research_advisories_persist_confirm_resolve_and_deduplicate(config):
+    run_id = "live-goes18-experimental-v1"
+    cases = [(.31, "available"), (.38, "degraded"), (.41, "available"),
+             (None, "unavailable"), (.39, "available"), (.45, "available")]
+    with closing(Ledger(config.ledger_path)) as ledger:
+        for index, (p, availability) in enumerate(cases):
+            stamp = START + timedelta(hours=index)
+            ledger.issue({
+                **ISSUE, "run_id": run_id, "forecast_id": f"advisory-{index}", "issue_id": f"{run_id}:{index}",
+                "nominal_issue_at_utc": iso_utc(stamp), "issued_at_utc": iso_utc(stamp),
+                "horizon_end_utc": iso_utc(stamp + timedelta(hours=24)), "input_cutoff_utc": iso_utc(stamp),
+                "probability": p, "availability": availability, "bundle_id": "fixture-bundle" if p is not None else None,
+                "calibration_state": "validated" if p is not None else None,
+                "reason": "stale_observations" if p is None else None,
+                "quality": None,
+            })
+    path = f"/api/v1/live-history/{run_id}"
+    with TestClient(create_app(config)) as client:
+        data = client.get(path).json()
+        events = data["research_advisories"]
+        assert client.get(path).json()["research_advisories"] == events
+        assert data["risk_by_forecast"]["advisory-1"]["change_pp"] == 7
+        assert data["risk_by_forecast"]["advisory-3"]["level"] == "unavailable"
+        assert [row["forecast_id"] for row in events if row["kind"] == "rising_probability"] == ["advisory-1"]
+        assert any(row["kind"] == "stale_observations" and row["probability"] is None for row in events)
+        sustained = next(row for row in events if row["kind"] == "sustained_risk")
+        assert sustained["forecast_id"] == "advisory-2" and sustained["status"] == "resolved"
+        assert sustained["resolved_at_utc"] == iso_utc(START + timedelta(hours=3))
+    with TestClient(create_app(config)) as restarted:
+        assert restarted.get(path).json()["research_advisories"] == events
+    with closing(Ledger(config.ledger_path)) as ledger:
+        assert ledger.connection.execute("SELECT COUNT(*) FROM research_advisories").fetchone()[0] == len(events)
+
+
 def test_live_observations_select_latest_visible_revision_and_page_without_duplication(config):
     initial = fixture_observation()
     contaminated = initial.model_copy(update={

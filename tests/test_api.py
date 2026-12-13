@@ -57,6 +57,7 @@ def test_api_documentation(client):
         "/api/v1/live-history/{run_id}",
         "/api/v1/cases/{slug}",
         "/api/v1/cases/{slug}/briefing",
+        "/api/v1/cases/{slug}/research-policy",
         "/api/v1/warning-preview",
         "/api/v1/replays/{run_id}",
         "/api/v1/verification/{run_id}",

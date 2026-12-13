@@ -1,0 +1,50 @@
+.research-risk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .75rem;
+  border-top: 1px solid #bda47e38;
+  padding-top: .7rem;
+  margin-top: .75rem;
+  font-size: .82rem;
+}
+
+.research-risk > strong { color: #ffd193; }
+.research-risk[data-risk="high"] > strong, .research-risk[data-risk="very_high"] > strong { color: #ffac89; }
+.research-risk > small { flex: 1 0 100%; }
+.research-journal {
+  padding: 1rem 1.25rem;
+  border: 1px solid #bda47e42;
+  background: #151922;
+  border-radius: .65rem;
+  color: #e8e8ed;
+  min-width: 0;
+}
+.research-journal h2, .research-journal > summary { font: 400 clamp(1.2rem, 2vw, 1.65rem)/1.3 var(--font-display); }
+.research-journal summary { cursor: pointer; }
+.research-journal p { margin: .5rem 0; color: #c5cbd5; }
+.research-journal ul { margin: .45rem 0; padding: 0; list-style: none; }
+.research-journal li { border-top: 1px solid #bda47e38; padding: .55rem 0; }
+.research-journal li summary span { margin-left: .5rem; color: #ffd193; font-size: .8rem; }
+.research-evidence-id { overflow-wrap: anywhere; font-size: .8rem; }
+.research-policy-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem 1.2rem;
+  min-width: 0;
+  padding: .7rem;
+  border: 1px solid #bda47e42;
+}
+.research-policy-controls label { display: grid; gap: .3rem; min-width: 0; }
+.research-policy-controls select { color: #e8ecf2; background: #242b37; padding: .3rem; }
+.policy-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .75rem; color: #c5cbd5; }
+.research-policy-lane { margin-top: .8rem; padding-top: .7rem; border-top: 1px solid #bda47e38; }
+.research-policy-lane h3 { font-size: 1rem; }
+.policy-track { position: relative; height: 1.1rem; background: #272f3c; margin: .4rem 0; border-radius: 3px; }
+.policy-window, .policy-issue, .policy-onset { position: absolute; inset-block: 0; }
+.policy-window { background: #d4883d; }
+.policy-issue, .policy-onset { width: 3px; background: #e8ecf2; }
+.policy-onset { background: #6cb5ff; }
+.policy-result strong { color: #ffd193; }
+.research-journal :is(summary, select):focus-visible { outline: 2px solid #ffd193; outline-offset: 3px; }

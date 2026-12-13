@@ -1,3 +1,5 @@
+import { ResearchAdvisories, ResearchRiskSummary, researchRiskName } from "../ResearchRisk";
+import ForecastReliability from "../verification/ForecastReliability";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { ApiAdapter } from "../../api/adapter";
 import UploadForecast from "./UploadForecast";
@@ -210,15 +212,18 @@ export default function LiveView({ adapter, now = systemClock }: LiveViewProps) 
                 : `24-hour onset probability issued ${formatUtc(record.issued_at_utc)}.`}
           </p>
           </>}
+          {record && latest.data?.risk && <ResearchRiskSummary risk={latest.data.risk} horizonEnd={record.horizon_end_utc} />}
           {probability != null && probability > 0 && probability <= .5 && <p className="odds">About 1 in {Math.round(1 / probability).toLocaleString()} under comparable conditions</p>}
         </article>
         {baseline && <div className="reference-stat"><span>Reference forecast</span><strong>{percentage(baseline.probability)}</strong><small>{baseline.method === "xrs_persistence" ? "Persistence based on the previous day’s X-rays" : baseline.method.replaceAll("_", " ")}</small></div>}
         {difference != null && <div className="reference-stat"><span>Difference</span><strong>{difference > 0 ? "+" : ""}{difference.toFixed(1)} pp</strong><small>Percentage points vs. reference</small></div>}
         <section className="trust-panel"><h2>Forecast trust</h2><p>{unavailable ? "Forecast withheld" : degraded ? "Limited by input quality" : record ? "Input quality" : "Awaiting forecast"}{record?.quality && <> · {record.quality.state}</>}</p>
+          {record && probability != null && adapter.mode === "http" && <ForecastReliability record={record} probability={probability} adapter={adapter} />}
           {experimental && <small>Experimental forecast · Prospective validation pending · Public warnings disabled</small>}
         </section>
       </div>
       {adapter.mode === "http" && <UploadForecast adapter={adapter} formatUtc={formatUtc} />}
+      {experimental && <ResearchAdvisories items={history.data?.research_advisories ?? []} unavailable={history.status === "error"} />}
       <div className="live-analysis">
         <section className="flux-panel"><h2>GOES X-ray flux</h2><p>Solar X-ray brightness over time · W/m² · logarithmic scale</p>
           <div className="flux-controls">
@@ -313,15 +318,18 @@ function ForecastHistory({ history }: { history: LiveHistory }) {
     <div className="study-table-scroll">
       <table className="science-table">
         <caption>Hourly attempts from the experimental run, newest first</caption>
-        <thead><tr><th scope="col">Issued (UTC)</th><th scope="col">Probability</th><th scope="col">Prospective verification</th></tr></thead>
+        <thead><tr><th scope="col">Issued (UTC)</th><th scope="col">Probability</th><th scope="col">Research risk</th><th scope="col">Prospective verification</th></tr></thead>
         <tbody>{[...history.forecasts].reverse().map(forecast => {
+          const risk = history.risk_by_forecast?.[forecast.forecast_id];
           const outcome = outcomes.get(forecast.forecast_id)?.label;
           const result = outcome?.state === "verified" ? (outcome.y === 1 ? "M1.0+ onset" : "No M1.0+ onset")
             : outcome?.state === "unverifiable" ? "Unverifiable"
-              : forecast.probability === null ? "Abstained" : "Awaiting settled daily reports";
+              : forecast.probability === null ? "No trustworthy forecast available" : "Waiting for confirmed event reports";
           return <tr key={forecast.forecast_id}>
             <th scope="row">{formatUtc(forecast.issued_at_utc)}</th>
-            <td>{percentage(forecast.probability)}</td><td>{result}</td>
+            <td>{percentage(forecast.probability)}</td>
+            <td>{risk ? researchRiskName(risk) : "Unavailable"}{risk?.trend && risk.trend !== "unavailable" && <> · {risk.trend}</>}</td>
+            <td>{result}</td>
           </tr>;
         })}</tbody>
       </table>

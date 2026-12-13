@@ -1,3 +1,7 @@
+import { ResearchRiskSummary } from "../ResearchRisk";
+import ForecastReliability from "../verification/ForecastReliability";
+import DriverExperiment from "../explainability/DriverExperiment";
+import ResearchPolicyReplay from "./ResearchPolicyReplay";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HttpAdapter } from "../../api/http";
 import type { ForecastCase } from "../../api/types/contracts";
@@ -79,6 +83,8 @@ function PinnedForecast({ data, adapter }: { data: ForecastCase; adapter: HttpAd
             <div><strong>{percent(f.probability)}</strong>HelioGuard</div>
             <div><strong>{percent(data.persistence_probability)}</strong>XRS persistence</div>
           </div>
+          {data.risk && <ResearchRiskSummary risk={data.risk} horizonEnd={f.horizon_end_utc} />}
+          <ForecastReliability record={f} probability={f.probability} adapter={adapter} />
           <div className="case-drivers">
             <span className="case-tag">Model drivers · raw log-odds</span>
             {drivers.map(d => <div key={d.feature_group}>
@@ -86,6 +92,7 @@ function PinnedForecast({ data, adapter }: { data: ForecastCase; adapter: HttpAd
               <b className={d.value < 0 ? "negative" : ""}>{d.value > 0 ? "+" : ""}{d.value.toFixed(3)}</b>
             </div>)}
           </div>
+          <DriverExperiment record={f} />
           <p className="case-quality">{f.quality?.state === "normal" ? "Inputs passed quality checks" : "Check input quality"}
             {f.quality?.latest_age_minutes != null && <> · latest minute closed {f.quality.latest_age_minutes} min before issue</>}.
             {" "}<a href="#trace">View readings ↓</a></p>
@@ -124,6 +131,7 @@ function PinnedForecast({ data, adapter }: { data: ForecastCase; adapter: HttpAd
             The globe shows illumination only. {result ? "It is set to the recorded onset." : "It follows the replay clock."}</p>
         </aside>
       </div>
+      <ResearchPolicyReplay data={data} adapter={adapter} result={result} />
       <section className="case-tools" aria-label="Forecast research tools">
         <RiskPreview probability={f.probability} threshold={data.threshold} />
         <CaseBriefing data={data} result={result} adapter={adapter} />
