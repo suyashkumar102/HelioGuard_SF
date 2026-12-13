@@ -4,7 +4,7 @@
 
 HelioGuard is a research prototype for forecasting at least one **new full-disk GOES M1.0+ onset** after issuance and up to and including 24 hours later. It studies activity across multiple timescales, checks whether probabilities match observed frequencies and investigates the first strong flare after quiet conditions. [Scope](docs/PROJECT_SCOPE.md) · [Target definition](docs/decisions/0001-forecast-target-and-temporal-validation.md)
 
-**Available today.** The offline kit runs two historical forecasts with delayed outcome reveal. The online collector can issue experimental probabilities from the NOAA GOES-18 SWPC feed when the input checks pass. The separate experimental model identity is limited to windows without an M-level XRS excursion in the previous 72 hours. Prospective skill is unvalidated and public warnings remain off. [Run the experimental live workflow](docs/EXPERIMENTAL_LIVE.md#run-the-online-workflow).
+**Available today.** The offline kit runs two historical forecasts with delayed outcome reveal. The online collector can issue experimental probabilities from the NOAA GOES-18 SWPC feed when the input checks pass. The separate experimental model identity is limited to windows without an M-level XRS excursion in the previous 72 hours. Prospective skill is unvalidated and public warnings remain off.
 
 [Try the replay](#try-a-real-forecast) · [Scientific evidence](#scientific-evidence) · [Setup and tests](#local-development) · [Documentation](#project-documents)
 
@@ -62,7 +62,7 @@ The calibrated nine-feature logistic model was chosen by a predeclared simplicit
 | ROC AUC / average precision | 0.7983 / 0.7146 |
 | Recall / precision / false alarm ratio at 0.35 | 85.00% / 64.08% / 35.92% of positive predictions were false alarms |
 
-The sigmoid improved decision-block losses. Its later Brier difference from raw was −0.00034 with a weekly 95% interval from −0.00481 to +0.00420. The added benefit remains uncertain. At 72 h of quiet the model detected **0 of 4 reachable first onsets** out of 13 first events, with two false episodes. These cases cannot establish a reliable transition policy. All **4,344 hours of January–June 2026 remain sealed**. [Results and limitations](docs/RETROSPECTIVE_RESULTS.md).
+The sigmoid improved decision-block losses. Its later Brier difference from raw was −0.00034 with a weekly 95% interval from −0.00481 to +0.00420. The added benefit remains uncertain. At 72 h of quiet the model detected **0 of 4 reachable first onsets** out of 13 first events, with two false episodes. These cases cannot establish a reliable transition policy. All **4,344 hours of January–June 2026 remain sealed**.
 
 ## Forecast design
 
@@ -78,7 +78,7 @@ flowchart LR
     H --> I["React dashboard and replay"]
 ```
 
-The historical study separates training, selection, calibration, decision and development audit. Experimental live scoring uses a separate model identity tied to the source comparison and checks the quality, source and availability of current observations before scoring. [Architecture](docs/ARCHITECTURE.md) · [Forecast methods](docs/FORECAST_METHODS.md) · [Evaluation decision](docs/decisions/0003-edition-hindcast.md).
+The historical study separates training, selection, calibration, decision and development audit. Experimental live scoring uses a separate model identity tied to the source comparison and checks the quality, source and availability of current observations before scoring. [Architecture](docs/ARCHITECTURE.md) · [Forecast methods](docs/FORECAST_METHODS.md).
 
 ## Local development
 
@@ -136,11 +136,11 @@ This default workflow records observations and monitoring attempts as `live-goes
 
 ### Run experimental GOES-18 forecasts
 
-Use the separate ledger and exact pins for the parent manifest, model JSON and source compatibility report. Start the collector in experimental mode and point the API at the same experimental ledger. The collector checks current source, coverage, age, available features and quiet-window eligibility before issuing. Fresh installations can always use the offline replay. [Experimental launch commands](docs/EXPERIMENTAL_LIVE.md#run-the-online-workflow) · [Recovery pins](docs/team/INTEGRATION_PLAN.md#rollback-and-baseline)
+Use the separate ledger and exact pins for the parent manifest, model JSON and source compatibility report. Start the collector in experimental mode and point the API at the same experimental ledger. The collector checks current source, coverage, age, available features and quiet-window eligibility before issuing. Fresh installations can always use the offline replay. [Recovery pins](docs/team/INTEGRATION_PLAN.md#rollback-and-baseline)
 
 ### Data, model artifacts and tests
 
-For the guided cases use the bundled read-only checkpoint above. The full dataset, fitted model directory and mutable ledger are separate local outputs. To reproduce the research run, use a **separate clean checkout** with CPython 3.12.5, the [pinned environment](configs/science/phase3-constraints.txt) and [exact acquisition and publishing commands](docs/RETROSPECTIVE_RESULTS.md#reproduce-and-replay). Validate the source locks, run the edition study and campaign, then check `experiments/outputs/phase3-v1/artifact.json` against `artifacts/phase3/goes18-research-4e5f108087050724/manifest.json` and its model digest. Stop on mismatches. Never overwrite the reference run or import protected outcomes.
+For the guided cases use the bundled read-only checkpoint above. The full dataset, fitted model directory and mutable ledger are separate local outputs. To reproduce the research run, use a **separate clean checkout** with CPython 3.12.5, the [pinned environment](configs/science/phase3-constraints.txt). Validate the source locks, run the edition study and campaign, then check `experiments/outputs/phase3-v1/artifact.json` against `artifacts/phase3/goes18-research-4e5f108087050724/manifest.json` and its model digest. Stop on mismatches. Never overwrite the reference run or import protected outcomes.
 
 For frontend verification after `npm --prefix frontend ci`, run the following from the root. Before the last command, start `python scripts/demo.py --port 8000` in a second terminal with the virtual environment active, or set `HELIOGUARD_SMOKE_URL` to the address printed by an existing demo. The test uses Edge or a configured Chromium browser.
 

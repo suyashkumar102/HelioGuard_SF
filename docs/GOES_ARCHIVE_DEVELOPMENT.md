@@ -1,6 +1,6 @@
 # GOES development data v1
 
-The December 11 recheck reproduced this audit. All 968 verified outcomes inherited the last receipt of the full verification batch, 2026-12-10 17:52:06 UTC. The [Retrospective study](RETROSPECTIVE_RESULTS.md) uses separate dated SWPC editions and checks the discrepancy against this archive.
+The December 11 recheck reproduced this audit. All 968 verified outcomes inherited the last receipt of the full verification batch, 2026-12-10 17:52:06 UTC. The [retrospective study](../README.md#scientific-evidence) uses separate dated SWPC editions and checks the discrepancy against this archive.
 
 The `goes18-2024q2-development-v1` export covers every hourly issue in April through June 2024 UTC. This is a development-only archive audit. The target is a new M1.0+ onset in `(issued_at, issued_at + 24 hours]`. The export preserves the full time grid and retains unverifiable rows with their reasons.
 

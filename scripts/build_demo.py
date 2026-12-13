@@ -50,7 +50,6 @@ def build(warning_preview=None, warning_preview_sha256=None):
             if entry.name.lower().startswith(("license", "copying", "notice")):
                 shutil.copy(package.locate_file(entry), notices / f"{name}-{package.version}-{entry.name}")
     shutil.copy(ROOT / "THIRD_PARTY_NOTICES.md", APP)
-    shutil.copy(ROOT / "docs/RETROSPECTIVE_RESULTS.md", APP)
     shutil.copy(ROOT / "docs/DEMO.md", APP / "START-HERE.txt")
     print(shutil.make_archive(str(OUTPUT / "HelioGuard-Windows-x64"), "zip", OUTPUT, APP.name))
 

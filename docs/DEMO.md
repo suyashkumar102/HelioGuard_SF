@@ -9,7 +9,7 @@ For StarForge’s one-minute setup, six-minute presentation and demonstration, a
 3. Keep the console open. To stop the server, press Ctrl+C in the console. The app listens only on this computer. The offline build uses an empty temporary live ledger. It requires no Python installation, internet, model download or credentials.
 4. Rehearse with networking disabled. On a browser without WebGL, use the shaded daylight map. The external source links need internet. Use a normal online deployment with the NOAA collector for current readings.
 
-If the kit includes the four-fold warning preview, open **Verification → Warning policy research preview** to compare thresholds, confirmations, cooldowns and renewal. Use **Live** on the online workstation for the current experimental probability and provenance. [Experimental collection and source setup](EXPERIMENTAL_LIVE.md#run-the-online-workflow).
+If the kit includes the four-fold warning preview, open **Verification → Warning policy research preview** to compare thresholds, confirmations, cooldowns and renewal. Use **Live** on the online workstation for the current experimental probability and provenance. [Live forecasting overview](../README.md#run-experimental-goes-18-forecasts).
 
 If the default Windows temp drive is low on space, choose an empty folder on a drive with at least 500 MB free, point `TEMP` and `TMP` to it for the current PowerShell session, and launch `HelioGuard.exe` from that session. Close the app with Ctrl+C so it can clean up the unpacked checkpoint.
 
@@ -24,7 +24,7 @@ If the default Windows temp drive is low on space, choose an empty folder on a d
 
 These two cases illustrate one above-threshold event and one miss. They were selected after verification. The matched historical audit, including 151 distinct onsets, is the basis for the comparison. The 35% cut is illustrative for single forecasts. The quiet audit requires two consecutive qualifying hours and a separate event-matching rule.
 
-The archive estimates observation arrival four minutes after each bucket closes. Event availability uses preserved SWPC editions. Review waits for the forecast window and both daily editions. Original receipt times are unknown. The first half of 2026 remains sealed. [Forecast results and limitations](RETROSPECTIVE_RESULTS.md).
+The archive estimates observation arrival four minutes after each bucket closes. Event availability uses preserved SWPC editions. Review waits for the forecast window and both daily editions. Original receipt times are unknown. The first half of 2026 remains sealed.
 
 Before presenting, confirm the assigned problem statement and disclose pre-existing project work according to the organiser’s rules. Rehearse on the actual judging laptop.
 
@@ -32,5 +32,5 @@ Before presenting, confirm the assigned problem statement and disclose pre-exist
 
 - With the project installed, run `python scripts/demo.py --port 8010` after building the frontend. From another terminal set `HELIOGUARD_SMOKE_URL` to `http://127.0.0.1:8010` and run `npm --prefix frontend run test:demo`. This uses Edge by default. Set `HELIOGUARD_BROWSER_PATH` for a different Chromium executable.
 - To build a Windows x64 ZIP, use 64-bit Python, install `pyinstaller==6.22.3` in your build environment and run `python scripts/build_demo.py` after the frontend build. Find the package under `experiments/outputs/portable`. The offline launcher uses an isolated empty live ledger. The collector is a separate online workflow.
-- To regenerate the checkpoint, reproduce the frozen study and write its artifacts, then run `python scripts/export_replay.py` from the repository root. It rejects changed scientific inputs and verifies the stored probabilities against the audit export. The package contains the named research stream, verification, forecasts, label revisions and case evidence. [Study reproduction instructions](RETROSPECTIVE_RESULTS.md#reproduce-and-replay).
+- To regenerate the checkpoint, reproduce the frozen study and write its artifacts, then run `python scripts/export_replay.py` from the repository root. It rejects changed scientific inputs and verifies the stored probabilities against the audit export. The package contains the named research stream, verification, forecasts, label revisions and case evidence.
 - The guided cases are `/replay` and `/replay?case=aug-02`. Open `/replay?custom=1` to choose a different run. On a workstation with the separate Q2 archive loaded, the [May observation-only replay](http://127.0.0.1:8010/replay?run=goes18-2024q2-development-v1&start=2024-05-09T12%3A00%3A00Z&end=2024-05-10T12%3A00%3A00Z) has a synchronized globe but no model forecasts. Q2 is outside the portable package.

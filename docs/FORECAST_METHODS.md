@@ -1,6 +1,6 @@
 # Forecast methods and scientific verification
 
-This document records the original design and evaluation criteria for modeling, calibration, uncertainty, explainability, and verification. The data and feature design defines the candidate inputs, while the retrospective study reports the measured results. [Data and feature design](DATA_AND_FEATURES.md) · [Retrospective results](RETROSPECTIVE_RESULTS.md).
+This document records the original design and evaluation criteria for modeling, calibration, uncertainty, explainability, and verification. The data and feature design defines the candidate inputs, while the retrospective study reports the measured results. [Data and feature design](DATA_AND_FEATURES.md).
 
 ## Forecast question and comparison unit
 
