@@ -1,198 +1,221 @@
 # HelioGuard
 
-**How likely is a new M-class or stronger solar flare in the next 24 hours, and how much trust should we place in that probability?**
+HelioGuard is a research application for estimating the probability that at least one new M-class or stronger solar flare will begin in the 24 hours after forecast issuance. It uses NOAA GOES-18 X-ray observations and presents the estimate alongside data-quality checks, model explanations, and historical verification. The live forecasting workflow is experimental and public warning delivery is disabled.
 
-HelioGuard is a research prototype for forecasting at least one **new full-disk GOES M1.0+ onset** after issuance and up to and including 24 hours later. It studies activity across multiple timescales, checks whether probabilities match observed frequencies and investigates the first strong flare after quiet conditions. [Scope](docs/PROJECT_SCOPE.md) · [Target definition](docs/decisions/0001-forecast-target-and-temporal-validation.md)
+[Reading a forecast](#reading-a-forecast) · [Model training](#model-training) · [Scientific evidence](#scientific-evidence) · [Local development](#local-development) · [System architecture](#system-architecture)
 
-**Available today.** The offline kit runs two historical forecasts with delayed outcome reveal. The online collector can issue experimental probabilities from the NOAA GOES-18 SWPC feed when the input checks pass. The separate experimental model identity is limited to windows without an M-level XRS excursion in the previous 72 hours. Prospective skill is unvalidated and public warnings remain off.
+## Reading a forecast
 
-[Try the replay](#try-a-real-forecast) · [Scientific evidence](#scientific-evidence) · [Setup and tests](#local-development) · [Documentation](#project-documents)
+A solar flare is a sudden release of radiation from the Sun. NOAA classifies flares from A through X using the peak X-ray flux. Each successive class starts at ten times the flux of the previous class. This project forecasts **M1.0 or stronger**, which begins at 10⁻⁵ W/m² in the GOES 1–8 Å band. The event being predicted is a **new onset** anywhere on the visible solar disk, after the issue time and within the following 24 hours. An event that was already underway belongs to an earlier forecast window. [NOAA flare classification](https://www.spaceweather.gov/phenomena/solar-flares-radio-blackouts) · [Forecast target definition](docs/decisions/0001-forecast-target-and-temporal-validation.md)
 
-## Phase 5 · QuartetOps
+Suppose the app shows **30%** at **03:00 UTC**. The model is estimating the chance of at least one qualifying flare beginning between that issue and **03:00 UTC the following day**. If probabilities are well calibrated, about 30 out of 100 comparable forecast windows assigned 30% would contain a qualifying onset. Whether the current live forecasts meet that standard remains under evaluation.
 
-Phase 5 starts from the recovered source at `1952adb917462fea749bd04c2aa1ed084b2b2175`. Suyash owns forecasting science and model evidence, Venkatesh owns NOAA acquisition and serving, Sidhesh owns the illustrative Home solar system, and Simra owns the remaining product experience and judging flow. All four workstreams have tasks that can start with the preserved evidence and scoped fixtures.
+| Field | How to interpret it |
+| --- | --- |
+| **Forecast probability** | The model’s numerical estimate for the 24-hour window. |
+| **Reference forecast** | A simpler estimate derived from whether the previous 24 hours reached M-level X-ray intensity. The comparison provides a check against relying on recent activity alone. |
+| **Data quality** | Whether the source, freshness, and coverage of the inputs met the checks at forecast issuance. The recorded reason explains cases with gaps or unavailable probabilities. |
+| **Historical reliability** | How often an event followed predictions of a similar size in the historical audit. A reliability interval describes uncertainty in that historical rate. |
+| **Research risk band** | A label assigned from the probability using configurable cutoffs. It is separate from the data-quality and reliability assessments. |
 
-The judging path uses two genuine offline forecasts and a separate live feed view. Phase 5 prioritizes measured forecast quality and warning burden, reliability of the live path, a single clearly labeled simulation clock, and fast access to scientific evidence. Feature promotion follows the integration checkpoints. [Phase 5 board](docs/team/TASK_BOARD.md) · [Ownership](docs/team/OWNERSHIP.md) · [Integration and judges’ walkthrough](docs/team/INTEGRATION_PLAN.md)
+## Application interfaces
 
-## Try a real forecast
+| Page | Function |
+| --- | --- |
+| **Home** | An interactive solar-system illustration with a separate clock. Pause, 1x, 10x, and 100x change the scene’s playback speed. |
+| **Live** | GOES-18 X-ray readings in two bands, an interactive chart, the latest saved forecast, its reference estimate, hourly history, research advisories, and data provenance. The chart can display 15 minutes through 72 hours of observations. Each issued forecast covers the following 24 hours. |
+| **Explainability** | The strongest readings behind a saved forecast, whether the estimate changed since a comparable issue, and where current values sit within the model’s historical ranges. **Forecast DNA** uses complete sets of real readings reconstructed from the bundled archive to calculate example probabilities. **Technical details** shows the nine individual model contributions and the calibration calculation. |
+| **Replay** | Two guided NOAA cases with a clock that controls what evidence is available. A daylight globe follows the replay time. Policy simulations compare fixed and renewable advisory windows against observed onsets. The full timeline supports inspection of available runs at selected times. |
+| **Verification** | Historical probability error, comparison with simpler methods, reliability by probability range, and quiet-to-active results. The detailed view includes event support and uncertainty. |
+| **Support** | The flare definition, data sources, timing assumptions, and what the model can establish from the evidence. |
 
-**Windows kit.** Extract the entire supplied ZIP, keep `_internal` beside `HelioGuard.exe` and launch the executable. Keep the console open. Allow at least 500 MB of free temporary space. The [offline guide](docs/DEMO.md) covers rehearsal, packaging and recovery.
+### Data provenance
 
-**From source.** Start from the repository root with `scripts/demo.py` and `src/helioguard/demo/research.xz` available. Use Python 3.11+ and Node.js 20.19+ on the 20.x line or 22.12+.
+- **Live readings** come from NOAA. Published probabilities are read from stored hourly forecast records and retain their original issue times. The collector can receive new readings between forecasts.
+- **Replay and Verification** read a checksum-verified historical checkpoint. The two guided dates are selected examples. Their readings, predictions, and outcomes come from that checkpoint.
+- **Forecast DNA** recomputes the probability using observations available at each selected historical cutoff. It uses whole observation windows, checks that the inputs fit the model’s supported ranges, and stores no new forecast in the live ledger.
+- **Upload NOAA files** runs a separate historical calculation on user-supplied operational X-ray files. The Home scene uses a simulation clock and procedurally generated eruptions.
+
+## Observations, inputs, and outcomes
+
+### What the satellite measures
+
+The X-Ray Sensor on GOES records one-minute averages in two wavelength bands. The chart displays **XRS-A (0.5–4 Å)** and **XRS-B (1–8 Å)**. The selected model uses XRS-B for all nine inputs. On the chart’s logarithmic scale, each standard tick represents a tenfold change in flux. Gaps indicate missing or unusable samples. [NOAA GOES X-ray observations](https://www.spaceweather.gov/products/goes-x-ray-flux)
+
+| Input group | Measurements | Purpose |
+| --- | --- | --- |
+| **Background (3)** | Six-hour median, 24-hour floor, and 72-hour floor | Describe typical and lower X-ray levels. The floor is the 10th percentile over the specified window. |
+| **Recent peaks (4)** | Highest usable reading over 1, 6, 24, and 72 hours | Capture how intense recent activity has been at different timescales. |
+| **Strong excursions (2)** | Counts of grouped M-level X-ray excursions over 24 and 72 hours | Summarize how often the recent signal crossed the M-level flux threshold. The counts come from the X-ray series. Verified flare outcomes come from NOAA event reports. |
+
+### Keeping future information out of the inputs
+
+The system records when a reading was taken and when it was available. In live mode, availability uses actual receipt timestamps. For the historical archive, the study assumes a four-minute delay after each one-minute sample closes. In the 7 August case, for example, the **02:55 UTC** sample closes at **02:56 UTC** and becomes eligible at **03:00 UTC**, the time of issue.
+
+The outcome is determined later from settled NOAA event reports. A verified positive means a qualifying onset began within the forecast window. A verified negative requires enough report coverage to establish that none began. A result can remain pending while reports mature, or be marked unverifiable if the evidence cannot establish an outcome. [Feature definitions and data handling](docs/DATA_AND_FEATURES.md) · [Outcome construction](src/helioguard/data/labels.py) · [NOAA event reports](https://www.spaceweather.gov/products/solar-and-geophysical-event-reports)
+
+## Model training
+
+### What the training file does
+
+[The training entry point](src/helioguard/evaluation/campaign.py) coordinates dataset checks, model selection, fitting, calibration, and evaluation. It reads prepared historical forecast examples rather than collecting satellite data during training. The [data preparation module](src/helioguard/data/edition_study.py) builds the inputs and outcome records from archived GOES observations and SWPC event reports. [The model fitting code](src/helioguard/models/experiment.py) learns the model parameters when called by the training entry point.
+
+1. **Load and verify the examples.** Each record contains an issue time, inputs computed from readings available at that time, and a historical outcome. The study loader checks the input files and the assignment of dates to evaluation periods before fitting.
+2. **Compare candidate models.** The campaign fits candidate logistic and boosted-tree models on the training period and compares them on the later selection period. The selected **history logistic regression** model uses the nine inputs listed above.
+3. **Refit the selected model.** The final fit uses the training and selection periods together. Preprocessing learns how to center and scale each input on the fitting data. The logistic model learns a weight for each input and combines those weighted values into a score.
+4. **Calibrate and choose the operating point.** A separate historical period is used to fit probability mappings. The decision period is used to choose the mapping and the study threshold. The exported model uses a sigmoid mapping, a smooth curve that converts the score into a probability.
+5. **Evaluate and export.** The campaign measures performance on the later development audit and exports the fitted model, forecast evidence, and comparison results. An export check verifies that the saved model reproduces the evaluated probabilities.
+
+### Chronological evaluation protocol
+
+| Period, UTC | Purpose |
+| --- | --- |
+| 15 Sep 2022–Dec 2023 | Fit candidate models and their preprocessing. |
+| Jan–Aug 2024 | Compare candidates. Include eligible rows in the final refit after model selection. |
+| Sep 2024–Feb 2025 | Fit probability mappings using the refitted model. |
+| Mar–Jul 2025 | Choose the probability mapping and study threshold. |
+| Aug–Dec 2025 | Evaluate the frozen choices on development data. |
+| Jan–Jun 2026 | Sealed final-test interval reserved for independent evaluation. |
+
+These are calendar periods. The protocol also checks that each eligible example’s outcome was available for its assigned role and applies a time buffer to limit overlap across boundaries. [Versioned study protocol](configs/science/phase3-v1.json) · [Study dataset checks](src/helioguard/evaluation/study.py)
+
+### What the explanation can show
+
+For this model, each signed contribution is the learned weight times the corresponding standardized input. The contributions add to the starting score, and calibration converts the resulting total into the displayed probability. A positive contribution raises that score and a negative contribution lowers it. The magnitude is measured in score units. This explains the model’s calculation, while a physical explanation of why a flare occurred requires other evidence.
+
+**Forecast DNA** uses the same calculation with complete input sets reconstructed from real past readings. Keeping each observation window together preserves relationships among the nine inputs. The lab filters scenarios by required coverage, historical fitting ranges, and the supported quiet-window conditions. **Did the forecast change?** uses consecutive saved issues from a compatible model so the comparison refers to the same calculation. [Explanation and sensitivity analysis](src/helioguard/service/forecast_lab.py)
+
+## Scientific evidence
+
+### Results from the historical development audit
+
+| Measure | Result |
+| --- | --- |
+| Evaluation period | August through December 2025 UTC |
+| Matched forecast hours | **3,383**, including 1,467 positive windows from 151 distinct qualifying onsets |
+| Brier score | **0.18098** for HelioGuard · **0.21115** for XRS persistence · **0.25444** for the training-period average |
+| Improvement against XRS persistence | **14.3% lower Brier score** on the same forecast hours |
+| ROC AUC / average precision | **0.7983 / 0.7146** |
+| At the 35% study cutoff | **85.0% recall**, **64.1% precision**, **35.9% false-alarm ratio** across the matched hours |
+| First strong flares after 72 quiet hours | **0 of 4 eligible onsets detected**, with **two false advisory episodes** under the quiet-event policy |
+
+**Brier score** measures how far the probabilities were from the eventual yes-or-no results. Lower is better. The **reliability chart** groups predictions by chance and compares those chances with how often a flare followed. The hourly forecast windows overlap, so several windows can refer to the same flare. Historical uncertainty on the chart is estimated by resampling whole UTC weeks.
+
+**Precision** is the share of flagged forecast windows that contained a flare. **Recall** is the share of flare-containing windows that were flagged. The **false-alarm ratio** is the share of flags for which no flare followed. These three values depend on the chosen cutoff. Measures such as ROC AUC and average precision describe how well the model ranks windows across different cutoffs.
+
+The two reference probabilities come from historical event rates for windows with and without an M-level X-ray reading in the preceding day. That explains why the reference can stay constant over successive hours even when HelioGuard’s estimate moves.
+
+The results above measure **historical development performance**. The first-onset result shows where improvement is needed, and accuracy on new live events remains under evaluation. The January–June 2026 final-test interval remains sealed. [Forecast methods](docs/FORECAST_METHODS.md)
+
+### Archive-to-live compatibility
+
+The pinned model was checked against **51 paired GOES-18 forecast inputs over four UTC days**, comparing archived measurements with the SWPC feed used by the collector. The largest probability difference was **0.60 percentage points**. All matched windows were quiet by the study’s M-level X-ray criterion. This check measures agreement between the two data sources. Forecast accuracy on new live events requires outcomes collected after issue. [Source-compatibility report](configs/demo-model/live-compatibility.json)
+
+### Historical case studies
+
+| Forecast issue, UTC | HelioGuard | Reference | Verified outcome |
+| --- | ---: | ---: | --- |
+| 7 Aug 2025, 03:00 | **79.2%** | 69.8% | An **M3.9** flare began at **10:40 UTC** that day. The forecast exceeded the 35% study threshold. |
+| 2 Aug 2025, 20:00 | **29.0%** | 33.5% | An **M2.9** flare began at **13:50 UTC** on 3 August. The estimate fell below the threshold, so the study counted it as a miss. |
+
+Both cases were selected after outcome verification to illustrate forecast interpretation. The matched historical audit provides the basis for assessing aggregate performance. In the second case, a 29.0% probability still allowed for a flare. The **miss** refers to the decision rule because 29.0% was below the chosen 35% cutoff.
+
+Replay also separates a probability estimate from an advisory policy. The first answers how likely an event is. The second decides when to open an advisory window, how many consecutive qualifying forecasts are needed, and whether the window can renew after expiry. Different policies can use the same forecasts and yield different amounts of time under advisory.
+
+## System architecture
+
+```mermaid
+flowchart LR
+    A["NOAA GOES X-ray readings"] --> B["Receipt times and input quality checks"]
+    B --> C["Features from readings available at issue"]
+    C --> D["Pinned model and calibration"]
+    D --> E["SQLite forecast ledger"]
+    F["Settled NOAA event reports"] --> G["Outcome verification"]
+    G --> E
+    E --> H["FastAPI"]
+    H --> I["React dashboard"]
+    J["Checked historical archive"] --> H
+```
+
+1. **Collect and timestamp.** The live collector stores readings with their observed receipt times. The historical study reconstructs availability four minutes after each one-minute sample closes because original receipt times are unknown.
+2. **Check the inputs.** Each live attempt preserves a snapshot of what was available at issue time. Source, freshness, coverage, and required features determine whether the model can score it. The experimental live model is limited to windows without an M-level X-ray excursion during the previous 72 hours.
+3. **Score and explain.** A checked model produces an estimate or records why it was withheld. The explanation recomputes the forecast from the saved inputs, verifies the result, and shows how each reading moved the score.
+4. **Save and verify.** The ledger keeps one attempt per run and hourly slot. Outcomes use settled NOAA reports once the forecast window is over and the evidence is ready. The offline package keeps replay evidence available through a read-only database. [System architecture](docs/ARCHITECTURE.md) · [NOAA X-ray observations](https://www.spaceweather.gov/products/goes-x-ray-flux) · [NOAA event reports](https://www.spaceweather.gov/products/solar-and-geophysical-event-reports)
+
+### When a forecast is withheld
+
+The live estimator requires an approved data source, sufficiently recent readings, adequate coverage, the features the model needs, and a compatible model version. It is limited to the tested quiet-window conditions. If any required check fails, the ledger saves the reason and returns an unavailable probability. A numerical value of zero would mean a different thing, namely a model estimate of zero probability.
+
+### Main implementation files
+
+| File | Responsibility |
+| --- | --- |
+| [Live collector](src/helioguard/service/live.py) | Receives NOAA observations, saves available input snapshots, and schedules hourly attempts. |
+| [Temporal features](src/helioguard/features/temporal.py) | Calculates historical inputs and checks source, freshness, and coverage. |
+| [Training campaign](src/helioguard/evaluation/campaign.py) | Fits, selects, calibrates, evaluates, and exports candidate models. |
+| [Forecast issuance](src/helioguard/service/issuance.py) | Checks whether a forecast can be produced and saves the resulting attempt. |
+| [API](src/helioguard/api.py) | Serves readings, saved forecasts, explanations, replay, and verification evidence. |
+| [Frontend](frontend/README.md) | Documents the dashboard, its data connection, and browser tests. |
+
+## Local development
+
+Use **Python 3.11+** and **Node.js 20.19+ on the 20.x line or 22.12+**. Run the commands from the repository root.
+
+### Offline replay
+
+For the packaged Windows release, launch **HelioGuard.exe** from the extracted ZIP. Extract the entire ZIP and keep the `_internal` directory beside the executable. Keep at least 500 MB of free temporary space.
+
+The following PowerShell commands build and start offline replay from source.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .
 npm --prefix frontend ci
 npm --prefix frontend run build
-.\.venv\Scripts\python.exe scripts/demo.py
+.\.venv\Scripts\python.exe scripts/demo.py --port 8010
 ```
 
-On macOS or Linux use `python3` and `.venv/bin/python`. After installation, the local demo needs no network, credentials or retraining. It verifies the [compressed checkpoint](src/helioguard/demo/manifest.json), opens the research database read-only and starts with an empty temporary live ledger.
-
-1. Choose **Explore a real forecast**. At 03 UTC on 7 August 2025 the model gave 79.2% against 69.8% for XRS persistence. Inspect the inputs and signed contributions.
-2. Choose **Advance 24 hours**, **Advance to verification**, then **Reveal verified outcome**. The server waits for evidence to mature. Rewind to hide the outcome again. The globe or fallback map follows UTC daylight.
-3. Compare the 2 August miss, then choose **See study results**. Both cases were selected after verification. Use the full audit to assess performance.
-
-## Current status
-
-| Core feature | Implemented | Remaining work |
-| --- | --- | --- |
-| 1. Live monitoring | SWPC GOES XRS capture, quality checks, gaps, source changes and age | Continuous receipt and correction coverage |
-| 2. Multi-timescale analysis | Causal 15 min, 1 h, 6 h, 24 h and 72 h windows with 72 paired archive/SWPC checks | Agreement during strong activity and real delivery latency over longer periods |
-| 3. M1.0+ probability | Historical forecasts and an opt-in, quiet-window experimental live workflow with matched persistence | Prospective skill and a wider activity range |
-| 4. Configurable risk | Ordered policy thresholds and a four-fold interactive warning-policy preview | Approved burden limits and independent confirmation |
-| 5. Explainable AI | Signed model effects and a deterministic, replay-gated forecast briefing | Grounded external model evaluation |
-| 6. Calibration | Sigmoid mapping, reliability bins and historical intervals | Transfer to new activity regimes |
-| 7. Quiet-to-active analysis | First-onset cohorts, lead and false episodes | More independent events and improved warning skill |
-| 8. Backtesting and replay | Two guided cases, custom replay, server-gated outcomes, Cesium and 2D map | Wider device and accessibility checks |
-| 9. Evaluation | Chronological comparisons, paired calendar blocks and independent-satellite checks | Independent confirmation under a frozen protocol |
-| 10. History and alerts | SQLite attempts, clock-gated verification revisions and live probability history | Mature prospective outcomes and notification validation |
-
-## Scientific evidence
-
-The GOES-18 development grid spans 15 September 2022 through 31 December 2025 UTC. It contains **28,896 hourly issues**, **27,816 verified research labels** and **1,678 distinct qualifying onsets**. Observation delivery was reconstructed with a four-minute delay. Archived SWPC editions stand in for historical reporting availability. Original receipt times are unknown.
-
-The calibrated nine-feature logistic model was chosen by a predeclared simplicity tolerance. The August–December 2025 development audit scored **3,383 matched hours**, including 1,467 positives and 151 distinct onsets. Forecast windows overlap.
-
-| Measure | Development audit |
-| --- | --- |
-| Brier score, lower is better | 0.18098 selected · 0.21115 XRS persistence · 0.25444 training climatology |
-| Brier skill against training climatology | 0.2887 |
-| ROC AUC / average precision | 0.7983 / 0.7146 |
-| Recall / precision / false alarm ratio at 0.35 | 85.00% / 64.08% / 35.92% of positive predictions were false alarms |
-
-The sigmoid improved decision-block losses. Its later Brier difference from raw was −0.00034 with a weekly 95% interval from −0.00481 to +0.00420. The added benefit remains uncertain. At 72 h of quiet the model detected **0 of 4 reachable first onsets** out of 13 first events, with two false episodes. These cases cannot establish a reliable transition policy. All **4,344 hours of January–June 2026 remain sealed**.
-
-## Forecast design
-
-```mermaid
-flowchart LR
-    A["GOES observations and receipt clocks"] --> B["Issue-time snapshot and quality gate"]
-    B --> C["Causal XRS windows"]
-    C --> D["Compatible model or abstention"]
-    D --> E["Versioned SQLite forecasts and signed effects"]
-    F["SWPC reports and revisions"] --> G["Mature verification"]
-    G --> H["FastAPI cursor checks"]
-    E --> H
-    H --> I["React dashboard and replay"]
-```
-
-The historical study separates training, selection, calibration, decision and development audit. Experimental live scoring uses a separate model identity tied to the source comparison and checks the quality, source and availability of current observations before scoring. [Architecture](docs/ARCHITECTURE.md) · [Forecast methods](docs/FORECAST_METHODS.md).
-
-## Local development
-
-Run these commands from the repository root.
-
-### Windows PowerShell
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[data,science,test]"
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m uvicorn helioguard.api:app --host 127.0.0.1 --port 8000
-```
-
-### macOS or Linux
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -e ".[data,science,test]"
-.venv/bin/python -m pytest -q
-.venv/bin/python -m uvicorn helioguard.api:app --host 127.0.0.1 --port 8000
-```
-
-Open the [interactive API documentation](http://127.0.0.1:8000/docs) once the server is running. To run just the fixture-backed science tests, use `-m pytest -q tests/science` with your virtual-environment Python.
-
-| Route | Response |
-| --- | --- |
-| `GET /health` | Liveness check with `{"status":"ok"}`. |
-| `GET /api/v1/cases/{slug}` | Pinned forecast, persistence and issue-time trace. A verified outcome requires `view=scored` and an eligible `as_of` timestamp. |
-| `GET /api/v1/info` | Project metadata and configured forecast horizon. |
-| `GET /api/v1/status` | Runtime component readiness. The current service reports `not_initialized` for science components. |
-| `POST /api/v1/upload-forecast` | Score one or more operational GOES-18 NetCDF files when local upload scoring is enabled. |
-| `GET /openapi.json` | Machine-readable API schema. |
-
-The default API configuration needs no credentials. For local overrides, copy [`.env.example`](.env.example) to `.env` in the repository root. Environment variables take precedence. `HELIOGUARD_FEATURE_WINDOWS_MINUTES` takes a JSON array of minutes.
-
-### Run NOAA monitoring from source
-
-Run these commands from the repository root after the Python setup.
-
-```powershell
-.\.venv\Scripts\python.exe -m helioguard.service.live --poll-seconds 60
-```
-
-In a separate terminal, build the frontend and start the API against the default monitoring ledger.
-
-```powershell
-npm --prefix frontend ci
-npm --prefix frontend run build
-$env:HELIOGUARD_WEB_ROOT = "frontend/dist"
-$env:HELIOGUARD_REPLAY_CONTEXT_HOURS = "168"
-.\.venv\Scripts\python.exe -m uvicorn helioguard.api:app --host 127.0.0.1 --port 8000
-```
-
-This default workflow records observations and monitoring attempts as `live-goes-xrs-v0`. Open history from the Live page. [Live monitoring](http://127.0.0.1:8000/live) · [Dashboard setup and browser test](frontend/README.md) · [Reproduce the archive](docs/GOES_ARCHIVE_DEVELOPMENT.md#reproduce-and-inspect)
-
-### Score local NOAA files
-
-Build the dashboard and start the local demo from the repository root.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -e ".[upload]"
-npm --prefix frontend ci
-npm --prefix frontend run build
-.\.venv\Scripts\python.exe scripts\run_judges.py --open
-```
-
-For subsequent starts, run only the last command. Keep that one terminal open. The launcher checks the pinned model and opens the dashboard in your default browser. Use the printed URL (normally `http://127.0.0.1:7188/live`, with an available port substituted if busy). Older tabs can point at a different model or API. No separate Vite or Uvicorn command is needed. Press Ctrl+C to stop the server and collector.
-
-On **Live**, choose **Upload NOAA files**. Select three consecutive daily [GOES-18 operational XRS NetCDF files](https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes18/l2/data/xrsf-l2-avg1m/) together, add them individually or drop them on the picker. Extract ZIP archives first. Check the listed filenames, then choose **Run historical forecast**. Choose **Clear files** between examples. The form accepts daily or annual files, including duplicate-download suffixes such as `(1)`, with up to eight files totaling 48 MiB.
-
-The model scores the latest reconstructed hourly issue when the inputs supply enough usable XRS-B history and the issue is after the model's July 31, 2025 UTC cutoff. The response includes the forecast window, input coverage, model drivers, file hashes, and the fitted model's identity and timestamp. Uploads run independently of the live forecast ledger.
+On macOS or Linux, use `python3 -m venv .venv` and replace `.\.venv\Scripts\python.exe` with `.venv/bin/python`. Open the address printed in the terminal, normally [http://127.0.0.1:8010](http://127.0.0.1:8010) for the command above. The offline launcher starts with an empty live ledger. After installation, Replay and Verification use the bundled checkpoint without internet.
 
 ### Run experimental GOES-18 forecasts
 
-The same launcher starts the NOAA collector alongside the dashboard. It uses the refit and source-compatibility report pinned in `configs/demo-model/` and writes to a separate local live ledger. When the model can score the input, **Explainability** shows the drivers for the saved forecast. Select **Try a past day** and choose a date in **Forecast DNA** to compare eligible historical readings. The first live issue needs a successful NOAA collection and sufficient usable history. If the model withholds a probability or the sealed snapshot is unavailable, the comparison will be unavailable. Uploads do not replace the saved live issue. The Live tab also shows the reason when data quality or applicability checks withhold a probability.
-
-### Data, model artifacts and tests
-
-For the guided cases use the bundled read-only checkpoint above. The full dataset, fitted model directory and mutable ledger are separate local outputs. To reproduce the research run, use a **separate clean checkout** with CPython 3.12.5, the [pinned environment](configs/science/phase3-constraints.txt). Validate the source locks, run the edition study and campaign, then check `experiments/outputs/phase3-v1/artifact.json` against `artifacts/phase3/goes18-research-4e5f108087050724/manifest.json` and its model digest. Stop on mismatches. Never overwrite the reference run or import protected outcomes.
-
-For frontend verification after `npm --prefix frontend ci`, run the following from the root. Before the last command, start `python scripts/demo.py --port 8000` in a second terminal with the virtual environment active, or set `HELIOGUARD_SMOKE_URL` to the address printed by an existing demo. The test uses Edge or a configured Chromium browser.
+After building the frontend, install the upload dependencies and start the live application.
 
 ```powershell
-npm --prefix frontend test -- --reporter=dot --maxWorkers=3
-npm --prefix frontend run build
-npm --prefix frontend run test:demo
+.\.venv\Scripts\python.exe -m pip install -e ".[upload]"
+.\.venv\Scripts\python.exe scripts/run_judges.py --open
 ```
 
-See [browser configuration](docs/DEMO.md#source-and-package-checks) and [runtime smoke tests](frontend/README.md#tests).
+This starts the collector and dashboard together and checks the pinned model before launch. The default address is [http://127.0.0.1:7188/live](http://127.0.0.1:7188/live). Use the printed URL if the port is already occupied. Keep the terminal open. The collector needs internet, an eligible GOES-18 source and sufficient usable history before the first probability. Automated outcome checks are a separate collector option.
 
-## Team and project history
+For historical upload scoring, choose **Live → Upload NOAA files**, add three consecutive daily operational GOES-18 XRS NetCDF files, and click **Run historical forecast**. The form accepts up to eight files totaling 48 MiB. A valid estimate includes the reconstructed issue time, data coverage, model identity, and file checksums. [NOAA operational GOES-18 NetCDF files](https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes18/l2/data/xrsf-l2-avg1m/)
 
-Suyash, Sidhesh, Venkatesh, and Simra developed the HelioGuard prototype before StarForge. The pre-event prototype included historical replay and experimental live forecasts from NOAA GOES-18.
+### Reproduce the training workflow
 
-Suyash worked on forecasting and integration. Sidhesh contributed GOES ingestion and the Cesium replay globe. Venkatesh contributed the API and SQLite forecast ledger. Simra contributed the dashboard.
+Training is a separate research workflow. Offline replay and live inference load existing artifacts. To reproduce a fit, use a clean checkout with the [pinned research dependencies](configs/science/phase3-constraints.txt) and the archived NOAA source files required by the data preparation module. The archive bundled for replay supports inspection of the historical results. Full training requires the study export.
 
-Record StarForge build contributions against the recovered baseline using the release commit, owner, evidence and acceptance outcome. The Phase 5 board documents planned work and the checks on the recovered prototype. [Attribution and release checklist](docs/team/INTEGRATION_PLAN.md#integration-checkpoints)
+Once the source files are available, run the preparation and training modules in order. The example writes study results to a fresh directory.
 
-## Repository map
+```powershell
+python -m helioguard.data.edition_study --output ./reproduction/study
+python -m helioguard.evaluation.campaign --output ./reproduction/study
+```
 
-| Path | Contents |
-| --- | --- |
-| [`src/helioguard/`](src/helioguard/) | FastAPI service, settings, and Python research modules. |
-| [`tests/`](tests/) | API, configuration, and fixture-backed science tests. |
-| [`frontend/`](frontend/) | Dashboard, API adapter, replay globe and browser smoke test. |
-| [`docs/`](docs/) | Research, design decisions, and demo instructions. |
+The first command produces the issue records, event editions, dataset metadata, and chronological split. The second reads those files, then writes the historical predictions, metrics, verification summary, and a record of the exported model. The [model manifest](configs/demo-model/manifest.json) identifies the version supplied with the application. [Forecast methods](docs/FORECAST_METHODS.md)
 
-## Project documents
+### Tests and reproducibility
 
-| Topic | Documents |
-| --- | --- |
-| Project and demo | [Project scope](docs/PROJECT_SCOPE.md) · [Demonstration guide](docs/DEMO.md) |
-| System design | [Architecture](docs/ARCHITECTURE.md) · [Architecture decisions](docs/decisions/README.md) |
-| Forecasting and evidence | [Data and features](docs/DATA_AND_FEATURES.md) · [Forecast methods](docs/FORECAST_METHODS.md) · [Experiment log](docs/EXPERIMENT_LOG.md) |
-| Phase 5 collaboration | [Contracts](docs/team/CONTRACTS.md) · [Dependency handoffs](docs/team/DEPENDENCIES.md) · [Suyash](docs/team/prompts/PHASE5_SUYASH.md) · [Venkatesh](docs/team/prompts/PHASE5_VENKATESH.md) · [Sidhesh](docs/team/prompts/PHASE5_SIDHESH.md) · [Simra](docs/team/prompts/PHASE5_SIMRA.md) |
-| Attribution | [Third-party notices](THIRD_PARTY_NOTICES.md) |
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[data,science,test,upload]"
+.\.venv\Scripts\python.exe -m pytest -q
+npm --prefix frontend test
+npm --prefix frontend run build
+```
+
+For the browser smoke test, start the offline replay server on port 8010. In a second PowerShell window, set `$env:HELIOGUARD_SMOKE_URL = "http://127.0.0.1:8010"` and run `npm --prefix frontend run test:demo`. It uses installed Microsoft Edge by default. [Browser test configuration](frontend/README.md#tests)
+
+For a closer technical review, the [replay checkpoint manifest](src/helioguard/demo/manifest.json) describes the checked archive, the [model manifest](configs/demo-model/manifest.json) identifies the pinned deployment model, and the [Forecast DNA regression test](tests/science/test_lab_archive.py) checks that the default scenarios can be rebuilt from the archived observations.
+
+## Data sources and licenses
+
+HelioGuard uses NOAA GOES and SWPC data, NASA Blue Marble imagery, and credited Solar System Scope textures. The third-party notices cover data sources, imagery, and dependencies. [Third-party notices](THIRD_PARTY_NOTICES.md)
