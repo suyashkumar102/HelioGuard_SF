@@ -7,6 +7,17 @@ import RouteLink from "./RouteLink";
 import { featureArtwork } from "./featureArtwork";
 import { appNavigation, readRoute, routePath, type AppRoute, type DetailRoute } from "./routes";
 
+function UtcClock() {
+  const [time, setTime] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setTime(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return <time className="utc-clock" dateTime={time.toISOString()}>
+    {time.toISOString().slice(11, 19)} UTC
+  </time>;
+}
+
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(() => readRoute(window.location.pathname));
   const [landingMounted, setLandingMounted] = useState(() => route === "home");
@@ -32,6 +43,7 @@ export default function App() {
 
   const navigate = useCallback((next: AppRoute) => {
     const path = routePath(next);
+    if (window.location.pathname === path) window.scrollTo({ top: 0 });
     if (window.location.pathname !== path) window.history.pushState(null, "", path);
     setRoute(next);
     if (next === "home") setLandingMounted(true);
@@ -44,19 +56,25 @@ export default function App() {
       <div className="cursor-ring" ref={ringRef} aria-hidden="true">
         <span className="cursor-ring-circle" />
       </div>
-      <nav className={`app-view-nav${route === "home" ? "" : " app-view-nav--detail"}`} aria-label="HelioGuard navigation">
-        {appNavigation.map(({ route: item, label }) => (
-          <RouteLink
-            key={item}
-            to={item}
-            onNavigate={navigate}
-            className={route === item ? "is-active" : ""}
-            aria-current={route === item ? "page" : undefined}
-          >
-            {label}
-          </RouteLink>
-        ))}
-      </nav>
+      <div className="observatory-header">
+        <RouteLink to="home" onNavigate={navigate} className="identity" aria-label="HelioGuard main page">
+          <span aria-hidden="true" />HELIOGUARD
+        </RouteLink>
+        <nav className={`app-view-nav${route === "home" ? "" : " app-view-nav--detail"}`} aria-label="HelioGuard navigation">
+          {appNavigation.map(({ route: item, label }) => (
+            <RouteLink
+              key={item}
+              to={item}
+              onNavigate={navigate}
+              className={route === item ? "is-active" : ""}
+              aria-current={route === item ? "page" : undefined}
+            >
+              {label}
+            </RouteLink>
+          ))}
+        </nav>
+        <UtcClock />
+      </div>
 
       {landingMounted && (
         <div className="landing-shell" hidden={route !== "home"}>
@@ -67,7 +85,6 @@ export default function App() {
         <FeatureDetailPage
           route={route}
           adapter={adapter}
-          onNavigate={navigate}
         />
       )}
     </div>
@@ -102,13 +119,13 @@ function LandingPage({ active, onNavigate }: LandingPageProps) {
         <div className="intro-curtain" id="intro-curtain" aria-hidden="true" />
         <div className="hero-brand" id="hero-brand">
           <h1 className="hero-wordmark" id="hero-wordmark" aria-label="HELIOGUARD">HELIOGUARD</h1>
-          <p className="hero-subtitle">Will an M-class or stronger solar flare begin in the next 24 hours? Replay a historical forecast using NOAA observations.</p>
+          <p className="hero-subtitle">Will an M-class or stronger solar flare begin in the next 24 hours?</p>
+          <p className="hero-intro">Follow the X-rays measured by NOAA satellites, explore the model’s forecast and see what happened next.</p>
           <div className="hero-actions">
             <a className="guide-action" href="/replay">Explore a real forecast <span aria-hidden="true">→</span></a>
             <a className="guide-action secondary" href="/verification">See study results</a>
           </div>
         </div>
-        <div className="hero-top-right"><span className="mono-dim">Current time · </span><span className="mono-dim" id="hero-utc">00:00:00 UTC</span></div>
         <div className="hero-bottom-right">
           <a href="#dashboard" className="scroll-cue" id="scroll-cue" aria-label="Scroll to features">
             <span className="scroll-track" aria-hidden="true"><span className="scroll-dot" /></span>

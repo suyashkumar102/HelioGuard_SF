@@ -9,7 +9,6 @@ export function mountLegacyLanding() {
      --------------------------------------------------------- */
   const introCurtain = document.getElementById("intro-curtain");
   const wordmarkEl = document.getElementById("hero-wordmark");
-  const heroUtc = document.getElementById("hero-utc");
   const footerUtc = document.getElementById("footer-utc");
 
   if (wordmarkEl) {
@@ -17,7 +16,7 @@ export function mountLegacyLanding() {
     wordmarkEl.innerHTML = text
       .split("")
       .map((ch, i) => {
-        const delay = prefersReducedMotion ? 0 : 1.0 + i * 0.065;
+        const delay = prefersReducedMotion ? 0 : 0.08 + i * 0.022;
         return `<span class="char" style="transition-delay:${delay.toFixed(3)}s">${ch}</span>`;
       })
       .join("");
@@ -46,7 +45,6 @@ export function mountLegacyLanding() {
 
   function updateClocks() {
     const stamp = formatUtc(new Date());
-    if (heroUtc) heroUtc.textContent = stamp;
     if (footerUtc) footerUtc.textContent = stamp;
   }
 

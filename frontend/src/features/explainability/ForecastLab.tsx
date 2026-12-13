@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import type { HttpAdapter } from "../../api/http";
 import type { ForecastLab as LabResponse, ForecastRecord, LabDetail, LabFeature } from "../../api/types/contracts";
 import { useAbortableRequest } from "../../hooks/useAbortableRequest";
@@ -98,9 +98,8 @@ export default function ForecastLab({ adapter }: { adapter: HttpAdapter }) {
 
 function IssuePanel({ record, data }: { record: ForecastRecord; data: LabResponse }) {
   const detail = data.detail;
-  const scenariosSection = useRef<HTMLElement>(null);
-  const strongest = detail?.features.reduce((best, feature) =>
-    Math.abs(feature.contribution) > Math.abs(best.contribution) ? feature : best);
+  const ranked = [...(detail?.features ?? [])].sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
+  const strongest = ranked[0];
   const [chosen, select] = useState(strongest?.name ?? "");
   const [scenarioId, setScenario] = useState("");
   const feature = detail?.features.find(item => item.name === chosen) ?? strongest;
@@ -112,54 +111,68 @@ function IssuePanel({ record, data }: { record: ForecastRecord; data: LabRespons
   const everydayChance = record.probability == null ? null : chances(record.probability);
   const past = Date.parse(record.horizon_end_utc) <= Date.now();
   return <>
-    <section className="lab-brief" aria-label="Forecast at a glance">
-      <div>
-        <p className="lab-kicker">{past ? "Past forecast" : "Live forecast"} · {utc(record.issued_at_utc)}</p>
-        <h2>What could happen?</h2>
-        <strong className="lab-probability">{record.probability == null ? "No forecast" : percent(record.probability)}</strong>
-        {record.probability != null && <>
-          <p className="lab-event">{past ? "Chance of a new strong solar flare during that 24-hour period."
-            : "Chance of a new strong solar flare in the next 24 hours."}</p>
-          {everydayChance && <p>{everydayChance}</p>}
-        </>}
-        {detail?.scenarios.length ? <button type="button" className="lab-action" onClick={() => {
-          scenariosSection.current?.scrollIntoView({ block: "start" });
-          scenariosSection.current?.focus({ preventScroll: true });
-        }}>Try a past day</button> : null}
-      </div>
-      <div className="lab-interpretation">
-        {record.probability != null && <section>
-          <h2>Why this chance?</h2>
-          {strongest && strongest.contribution !== 0 && <p>{driverName(strongest)} pushed the estimate
-            {" "}{strongest.contribution < 0 ? "down" : "up"} more than any other reading.</p>}
-          {relative != null && baseline && <p>A simpler estimate {baseline.method === "xrs_persistence" && "based on recent solar activity "}gave {percent(baseline.probability)}.
-            {" "}{Math.abs(relative) < .00005 ? "The two estimates were about the same." :
-            relative < 0 ? "HelioGuard gave a lower chance." : "HelioGuard gave a higher chance."}</p>}
-          {!strongest && <p>The readings behind this saved forecast could not be checked here.</p>}
-        </section>}
-        <section>
-          <h2>Can we trust it?</h2>
-          <p>{qualityText(record, detail)}</p>
-          {record.probability != null && <>
-            {outside.length > 0 && <p>Some readings were outside the range the model usually saw when it learned from past data.</p>}
-            <p>{detail && "The model is designed for periods when the Sun has been quiet. "}We are still checking how well it works on new events.</p>
-          </>}
-        </section>
-      </div>
-    </section>
+    <div className="lab-composition">
+      <section className="lab-brief" aria-label="Forecast at a glance">
+        <div>
+          <p className="lab-kicker">{past ? "Past forecast" : "Live forecast"} · {utc(record.issued_at_utc)}</p>
 
-    {detail && feature && <>
-      <section className="lab-section" ref={scenariosSection} tabIndex={-1} id="forecast-dna" aria-labelledby="dna-title">
-        <header className="lab-section-header"><h2 id="dna-title">What if the Sun looked different?</h2>
-          <p>Pick a past day to see what the same model would estimate using real satellite readings leading up to that date.</p></header>
-        <DNA detail={detail} currentRisk={data.risk} scenarioId={scenarioId} setScenario={setScenario} selectedFeature={feature} selectFeature={select} />
+          <strong className="lab-probability">{record.probability == null ? "No forecast" : percent(record.probability)}</strong>
+          {record.probability != null && <>
+            <p className="lab-event">{past ? "Chance of a new strong solar flare during that 24-hour period."
+              : "Chance of a new strong solar flare in the next 24 hours."}</p>
+            {everydayChance && <p>{everydayChance}</p>}
+          </>}
+          <p className="input-note">{qualityText(record, detail)}</p>
+          {data.unavailable_reason && <p>{data.unavailable_reason}</p>}
+          {!!detail?.scenarios.length && <a className="jump-dna" href="#forecast-dna">Try a past day</a>}
+        </div>
+        <div className="lab-interpretation">
+          {record.probability != null && <section>
+            <h2>Strongest drivers</h2>
+            {strongest && <div className="driver-rank">
+              <p>Effect on the model score in log odds, before calibration</p>
+              {ranked.slice(0, 4).map(item => {
+                const score = item.contribution;
+                const size = 50 * Math.abs(score) / (Math.abs(strongest.contribution) || 1);
+                return <button key={item.name} type="button" aria-pressed={item.name === chosen}
+                  onClick={() => select(item.name)}>
+                  <span>{item.label}</span>
+                  <span className="driver-axis" aria-hidden="true">
+                    <i className={score < 0 ? "lab-minus" : "lab-plus"}
+                      style={{ width: size + "%", left: (score < 0 ? 50 - size : 50) + "%" }} />
+                  </span>
+                  <span>{signed(score)}</span>
+                </button>;
+              })}
+              {feature && <p className="reading-note"><strong>{feature.label} · {feedValue(feature)}</strong> {feature.meaning}</p>}
+            </div>}
+            {strongest && strongest.contribution !== 0 && <p>{driverName(strongest)} pushed the estimate
+              {" "}{strongest.contribution < 0 ? "down" : "up"} more than any other reading.</p>}
+            {relative != null && baseline && <p>A simpler estimate {baseline.method === "xrs_persistence" && "based on recent solar activity "}gave {percent(baseline.probability)}.
+              {" "}{Math.abs(relative) < .00005 ? "The two estimates were about the same." :
+              relative < 0 ? "HelioGuard gave a lower chance." : "HelioGuard gave a higher chance."}</p>}
+            {!strongest && <p>The readings behind this saved forecast could not be checked here.</p>}
+          </section>}
+          <section>
+            {record.probability != null && <>
+              {outside.length > 0 && <p>Some readings were outside the range the model usually saw when it learned from past data.</p>}
+              <p>{detail && "The model is designed for periods when the Sun has been quiet. "}We are still checking how well it works on new events.</p>
+            </>}
+          </section>
+        </div>
       </section>
-      <section className="lab-section" aria-labelledby="change-title">
+
+      {detail && feature && <section className="lab-section" tabIndex={-1} id="forecast-dna" aria-labelledby="dna-title">
+        <header className="lab-section-header"><h2 id="dna-title">Forecast DNA</h2>
+          <p>What if the Sun looked different? Compare this issue with the same model using an earlier day’s satellite readings.</p></header>
+        <DNA detail={detail} currentRisk={data.risk} scenarioId={scenarioId} setScenario={setScenario} selectedFeature={feature} selectFeature={select} />
+      </section>}
+    </div>
+    {detail && feature && <section className="lab-section" aria-labelledby="change-title">
         <h2 id="change-title">Did the forecast change?</h2>
         <p>{detail.evolution ? changeText(detail.evolution.probability, detail.probability) :
           "We need two forecasts from consecutive hours using the same model to compare them."}</p>
-      </section>
-    </>}
+      </section>}
 
     <details className="lab-details">
       <summary>Technical details</summary>
@@ -279,7 +292,7 @@ function DNA({ detail, currentRisk, scenarioId, setScenario, selectedFeature, se
   const [grouped, setGrouped] = useState(false);
   const scenario = detail.scenarios.find(item => item.id === scenarioId);
   const visible = grouped ? detail.features.filter(item => item.group === selectedFeature.group) : [selectedFeature];
-  if (!detail.scenarios.length) return <p>There are no checked past days available for this forecast.</p>;
+  if (!detail.scenarios.length) return <p>{detail.scenario_unavailable_reason ?? "There are no checked past days available for this forecast."}</p>;
   return <>
     <div className="lab-dna-controls">
       <label>Choose a past day
@@ -292,11 +305,21 @@ function DNA({ detail, currentRisk, scenarioId, setScenario, selectedFeature, se
       </label>
       <button type="button" disabled={!scenario} onClick={() => setScenario("")}>Clear comparison</button>
     </div>
-    {scenario && <>
-      <div className="lab-dna-result" aria-live="polite">
-        <div><small>Actual forecast</small><strong>{percent(detail.probability)}</strong></div>
-        <div><small>With earlier readings</small><strong>{percent(scenario.probability)}</strong></div>
+    <div className="dna-bridge" aria-live="polite" key={scenarioId}>
+      <div>Actual forecast<strong>{percent(detail.probability)}</strong>
+        {currentRisk && <small>{researchRiskName(currentRisk)} research risk</small>}
       </div>
+      <svg viewBox="0 0 120 54" aria-hidden="true" preserveAspectRatio="none">
+        {[-2, -1, 0, 1, 2].map(i => <path key={i} pathLength="1"
+          d={`M0,27 C32,${27 + i * 24} 88,${27 - i * 24} 120,27`} fill="none"
+          stroke={i < 0 ? "var(--sky)" : "var(--gold)"} strokeWidth="1.2" />)}
+      </svg>
+      <div>With earlier readings<strong>{scenario ? percent(scenario.probability) : "—"}</strong>
+        {scenario && <small>{researchRiskName(scenario.risk)} research risk</small>}
+      </div>
+    </div>
+    {scenario ? <>
+      <p className="scenario-shift">{signed(scenario.change_pp, 2)} percentage points</p>
       <p>{changeText(detail.probability, scenario.probability, true)} This is a what-if example based on past readings.</p>
       {scenario.crosses_research_threshold && <p>This example crosses the {percent(detail.research_threshold)} level used to flag higher chances for research.</p>}
       <details className="lab-comparison-details">
@@ -322,7 +345,7 @@ function DNA({ detail, currentRisk, scenarioId, setScenario, selectedFeature, se
         </dl>
         <p className="lab-chart-note">The model could use {detail.scenario_support} past days. Each comparison uses readings collected before the chosen time.</p>
       </details>
-    </>}
+    </> : <p className="scenario-prompt">Choose from {detail.scenarios.length} historical examples. Your saved forecast stays fixed.</p>}
   </>;
 }
 

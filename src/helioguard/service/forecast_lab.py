@@ -1,16 +1,24 @@
 """Read-only forecast inspection and whole-vector sensitivity for the pinned GOES-18 refit."""
 
+from contextlib import closing
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from hashlib import sha256
 import json
 from math import fsum, isclose, isfinite
 from pathlib import Path
 import re
+import sqlite3
+
+import numpy as np
 
 from helioguard.calibration.sigmoid import sigmoid
 from helioguard.data.records import IssueContext
 from helioguard.data.snapshots import InputSnapshot, seal_snapshot
-from helioguard.features.temporal import COLUMNS, OPERATIONAL, SPEC, snapshot_features
+from helioguard.features.temporal import (
+    COLUMNS, DELAY, LOOKBACK, OPERATIONAL, SPEC, minute_features, snapshot_features, window_end,
+)
+from helioguard.service.cases import RUN, research_ledger
 from helioguard.models.bundle import load_bundle, score_issue, standardized_inputs
 from helioguard.models.live_transfer import load_experimental_bundle
 from helioguard.service.read import iso_utc, parse_utc
@@ -106,13 +114,51 @@ def _development_rows(path: Path, _version: tuple[int, int]):
     return rows
 
 
+@lru_cache(maxsize=1)
+def _checkpoint_rows():
+    """Rebuild noon inputs from the checksum-verified replay archive, never its outcomes."""
+    start = datetime(2025, 8, 1, 12, tzinfo=UTC)
+    stop = datetime(2026, 1, 1, tzinfo=UTC)
+    first = start - timedelta(minutes=DELAY + LOOKBACK)
+    size = int((stop - first).total_seconds() // 60)
+    series = {band: np.full(size, np.nan) for band in ("xrs_a", "xrs_b")}
+    # The frozen GOES stream has one revision and a reconstructed four-minute
+    # receipt lag. Reject late samples and leave gaps as NaN for minute_features.
+    with closing(research_ledger()) as ledger:
+        samples = ledger.connection.execute(
+            """SELECT band, unixepoch(sample) AS stamp, json_extract(payload, '$.flux_w_m2') AS flux
+               FROM observations WHERE stream=? AND product=? AND satellite=? AND revision=0
+               AND unixepoch(bucket_end)=unixepoch(sample)+60
+               AND unixepoch(available)<=unixepoch(bucket_end)+?
+               AND json_array_length(payload, '$.quality_flags')=0""",
+            (RUN, *OPERATIONAL, DELAY * 60),
+        )
+        origin = int(first.timestamp())
+        for band, stamp, flux in samples:
+            slot, seconds = divmod(stamp - origin, 60)
+            if 0 <= slot < size and not seconds and flux is not None:
+                series[band][slot] = flux
+    rows = []
+    at = start
+    while at < stop:
+        issue = IssueContext(issue_id=at.isoformat(), nominal_issue_at_utc=at,
+                             issued_at_utc=at, input_cutoff_utc=at)
+        end = int((window_end(issue) - first).total_seconds() // 60)
+        window = slice(end - LOOKBACK, end)
+        row = minute_features(series["xrs_a"][window], series["xrs_b"][window], issue, RUN)
+        rows.append(row.model_dump(mode="json"))
+        at += timedelta(days=1)
+    return rows
+
+
 def _scenarios(path, parent, current, record, cuts):
-    if path is None:
-        return [], 0, "The pinned development observation archive is not configured."
     try:
-        stat = path.stat()
-        archive = _development_rows(path, (stat.st_mtime_ns, stat.st_size))
-    except (OSError, ValueError, KeyError):
+        if path is None:
+            archive = _checkpoint_rows()
+        else:
+            stat = path.stat()
+            archive = _development_rows(path, (stat.st_mtime_ns, stat.st_size))
+    except (OSError, ValueError, KeyError, sqlite3.Error):
         return [], 0, "The pinned development observation archive could not be verified."
     eligible = []
     for row in archive:

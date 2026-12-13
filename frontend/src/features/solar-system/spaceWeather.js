@@ -148,7 +148,7 @@ export function createSolarWeather(random, compact) {
           const across = (fraction * 2 - 1) * .77;
           const arch = Math.sin(Math.PI * fraction);
           const sway = Math.sin(time * .83 + phase + fraction * 4.4);
-          const radial = 2.84 + arch * (height + .09 * sway + .53 * event.opacity);
+          const radial = 4.04 + arch * (1.3 * height + .09 * sway + .53 * event.opacity);
           const offset = Math.sin(time * .62 + phase - fraction * 4) * .19 * arch;
           const energy = (.16 + .84 * arch) * (.81 + .19 * Math.sin(time * 1.76 - fraction * 9 + phase));
           for (let edge = 0; edge < 2; edge++) {

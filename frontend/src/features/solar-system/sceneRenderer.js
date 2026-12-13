@@ -222,9 +222,9 @@ const timeButtons = root.querySelectorAll(".time-btn");
   let compact = isMobile;
   function frameSystem(width) {
     compact = width <= 768;
-    const shift = compact ? 0 : -Math.min(13, 6.3 + (width - 768) * 0.013);
-    DEFAULT_CAM_POS.set(shift, compact ? 27 : 17, compact ? 60 : 47);
-    DEFAULT_TARGET.set(shift, compact ? -6 : 0.5, 0);
+    const shift = compact ? 0 : -Math.min(17, 5.05 * width / window.innerHeight);
+    DEFAULT_CAM_POS.set(shift, compact ? 20 : 14, compact ? 42 : 32);
+    DEFAULT_TARGET.set(shift, compact ? -10 : 0.5, 0);
   }
   frameSystem(window.innerWidth);
   camera.position.copy(DEFAULT_CAM_POS);
@@ -300,7 +300,7 @@ const timeButtons = root.querySelectorAll(".time-btn");
     uSurface: { value: null }, uHasSurface: { value: 0 },
     uFlareSite: { value: new THREE.Vector2() }, uFlash: { value: 0 }, uActiveRegion: { value: 0 },
   };
-  const sunBillboard = new THREE.Mesh(new THREE.PlaneGeometry(12.0, 12.0), sunMaterial(sunUniforms));
+  const sunBillboard = new THREE.Mesh(new THREE.PlaneGeometry(17, 17), sunMaterial(sunUniforms));
   sunBillboard.userData.isSun = true;
   scene.add(sunBillboard);
   loadTexture(sunTexture, texture => {
@@ -350,6 +350,7 @@ const timeButtons = root.querySelectorAll(".time-btn");
 
     const tiltGroup = new THREE.Group();
     tiltGroup.rotation.z = THREE.MathUtils.degToRad(spec.tilt);
+    pivot.scale.setScalar(1.38);
     pivot.add(tiltGroup);
 
     let mesh;
@@ -408,7 +409,7 @@ const timeButtons = root.querySelectorAll(".time-btn");
               : smoothstep(1.31, 1.94, clouds);
             dayCol = mix(dayCol, vec3(0.87, 0.93, 1.0) * (0.30 + 0.70 * max(0.0, ndotl)),
               cloudMask * 0.49);
-            vec3 nightCol = vec3(0.028, 0.048, 0.09) + surface * vec3(0.18, 0.24, 0.31);
+            vec3 nightCol = vec3(0.035, 0.071, 0.14) + surface * vec3(0.25, 0.33, 0.41);
 
             if (uHasNight > 0.5) nightCol += texture2D(uNightTex, vUv).rgb * vec3(0.45, 0.31, 0.18);
             vec3 col = mix(nightCol, dayCol, dayFactor);
@@ -541,7 +542,7 @@ const timeButtons = root.querySelectorAll(".time-btn");
       moonPivot,
       bowShock,
       earthSatellites,
-      angle: idx * 0.95 + 0.4,
+      angle: [2.5, 0.65, 5.31, 4.3, 5.48, 4.45, 5.18, 4.9][idx],
     });
   });
 
@@ -567,6 +568,7 @@ const timeButtons = root.querySelectorAll(".time-btn");
   let currentEruption = eruptionAt(0);
   let earthRipple = 0;
   let selectedIndex = -1;
+  let driftTime = 0;
   let flyState = null;
   let isDragging = false;
   let pointerDownPos = { x: 0, y: 0 };
@@ -667,12 +669,12 @@ const timeButtons = root.querySelectorAll(".time-btn");
     if (bodyPicker) bodyPicker.value = String(idx);
     const p = planets[idx];
     const worldPos = p.pivot.position.clone();
-    const offsetDist = Math.max(1.8, p.spec.radius * 4.2);
+    const offsetDist = Math.max(1.8, p.spec.radius * p.pivot.scale.x * (compact ? 7.6 : 4.2));
     const targetCam = worldPos.clone().add(planetCameraOffset(worldPos, offsetDist));
 
     flyState = {
       startTime: performance.now(),
-      duration: 2000,
+      duration: 1050,
       fromPos: camera.position.clone(),
       toPos: targetCam,
       fromTarget: controls ? controls.target.clone() : DEFAULT_TARGET.clone(),
@@ -739,7 +741,7 @@ const timeButtons = root.querySelectorAll(".time-btn");
     document.body.classList.remove("drawer-open-mobile");
     flyState = {
       startTime: performance.now(),
-      duration: 1500,
+      duration: 870,
       fromPos: camera.position.clone(),
       toPos: DEFAULT_CAM_POS.clone(),
       fromTarget: controls ? controls.target.clone() : new THREE.Vector3(),
@@ -816,7 +818,7 @@ const timeButtons = root.querySelectorAll(".time-btn");
     }
     const starAlpha = prefersReducedMotion ? 1 : Math.min(1, introAge / 1.2);
     const sunAlpha = prefersReducedMotion ? 1 : Math.min(1, Math.max(0, (introAge - 0.3) / 1.2));
-    const planetAlpha = prefersReducedMotion ? 1 : Math.min(1, Math.max(0, (introAge - 1.8) / 1.0));
+    const planetAlpha = prefersReducedMotion ? 1 : Math.min(1, Math.max(0, (introAge - .65) / .7));
 
     stars.material.uniforms.uOpacity.value = starAlpha * .93;
     stars.material.uniforms.uTime.value = prefersReducedMotion ? 0 : elapsedSec;
@@ -904,14 +906,13 @@ const timeButtons = root.querySelectorAll(".time-btn");
       if (controls) controls.target.lerpVectors(flyState.fromTarget, destTarget, eased);
       if (t >= 1) flyState = null;
     } else if (selectedIndex < 0 && !isDragging && simSpeed > 0 && !prefersReducedMotion && controls) {
-      // Very slow automatic drift in wide view
-      const driftAngle = dt * 0.018;
-      const cosA = Math.cos(driftAngle);
-      const sinA = Math.sin(driftAngle);
-      const cx = camera.position.x;
-      const cz = camera.position.z;
-      camera.position.x = cx * cosA - cz * sinA;
-      camera.position.z = cx * sinA + cz * cosA;
+      // Keep the Sun clear of the headline throughout long presentations.
+      driftTime += dt;
+      const driftAngle = dt * .006 * Math.cos(driftTime * .08);
+      const x = camera.position.x - controls.target.x;
+      const z = camera.position.z - controls.target.z;
+      camera.position.x = controls.target.x + x * Math.cos(driftAngle) - z * Math.sin(driftAngle);
+      camera.position.z = controls.target.z + x * Math.sin(driftAngle) + z * Math.cos(driftAngle);
     }
 
     const sceneOpacity = scrollFraction > .005 ? String(Math.max(.08, 1 - scrollFraction * .92)) : "1";
@@ -928,6 +929,11 @@ const timeButtons = root.querySelectorAll(".time-btn");
 
     controlsMoving = controls?.update() ?? false;
     renderCamera.copy(camera, false);
+    if (compact && selectedIndex >= 0) {
+      // Keep the focused body between the navigation and the mobile facts sheet.
+      renderCamera.setViewOffset(window.innerWidth, window.innerHeight, 0,
+        window.innerHeight * .15, window.innerWidth, window.innerHeight);
+    }
     parallaxOffset.set(parallax.x * 1.13, parallax.y * .72, 0).applyQuaternion(camera.quaternion);
     renderCamera.position.add(parallaxOffset);
     renderCamera.updateMatrixWorld();

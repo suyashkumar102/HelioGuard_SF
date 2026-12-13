@@ -52,12 +52,12 @@ export default function UploadForecast({ adapter, formatUtc }: {
   }
 
   return (
-    <details className="provenance-fold upload-forecast">
+    <details id="upload-files" className="provenance-fold upload-forecast">
       <summary>Score uploaded NOAA files</summary>
       <p id="upload-forecast-help">
-        Select three consecutive daily NOAA GOES-18 one-minute XRS NetCDF files together to supply 72 hours
-        of history. HelioGuard estimates the chance of a new M1.0+ flare in the 24 hours after the latest
-        eligible historical issue.
+        Select three consecutive daily files together or one annual file from the NOAA GOES-18 operational
+        one-minute XRS archive (.nc). The model needs 72 hours of usable history to estimate the chance
+        of a new M1.0+ flare in the next 24 hours after the historical issue.
       </p>
       <form onSubmit={submit}>
         <label htmlFor="noaa-xrs-files">NOAA X-ray flux files</label>
@@ -68,6 +68,8 @@ export default function UploadForecast({ adapter, formatUtc }: {
             setResult(null);
             setError("");
           }} />
+        {!!files.length && <ul className="upload-names">{files.map((file, i) =>
+          <li key={i}>{file.name}</li>)}</ul>}
         <button type="submit" className="live-refresh" disabled={!files.length || pending}>
           {pending ? "Calculating…" : "Run historical forecast"}
         </button>

@@ -6,12 +6,12 @@
   border-top: 1px solid #bda47e38;
   padding-top: .7rem;
   margin-top: .75rem;
-  font-size: .82rem;
+  font-size: .94rem;
 }
 
 .research-risk > strong { color: #ffd193; }
 .research-risk[data-risk="high"] > strong, .research-risk[data-risk="very_high"] > strong { color: #ffac89; }
-.research-risk > small { flex: 1 0 100%; }
+.research-risk > small { flex: 1 0 100%; font-size: .85rem; color: #bdccdf; line-height: 1.45; }
 .research-journal {
   padding: 1rem 1.25rem;
   border: 1px solid #bda47e42;

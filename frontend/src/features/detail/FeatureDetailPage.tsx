@@ -5,50 +5,42 @@ import Support from "./Support";
 import ExplainabilityView from "../explainability/ExplainabilityView";
 import VerificationView from "../verification/VerificationView";
 import type { ApiAdapter } from "../../api/adapter";
-import RouteLink from "../../app/RouteLink";
 import { detailArtwork } from "./detailArtwork";
 import "./detailArtwork.css";
-import type { DetailRoute, AppRoute } from "../../app/routes";
+import type { DetailRoute } from "../../app/routes";
 
 interface FeatureDetailPageProps {
   route: DetailRoute;
   adapter: ApiAdapter;
-  onNavigate: (route: AppRoute) => void;
 }
 
 const details: Record<DetailRoute, {
-  number: string;
   title: string;
   description: string;
 }> = {
   live: {
-    number: "01",
     title: "Know the Sun, 24 hours ahead",
     description: "A 24-hour forecast of M-class or stronger solar flares from NOAA GOES X-ray observations.",
   },
   explainability: {
-    number: "02",
     title: "Understand the flare forecast",
     description: "See what the satellite readings tell us about the chance of a strong solar flare.",
   },
   replay: {
-    number: "03",
     title: "Historical Forecast Replay",
     description: "Explore historical observations and forecasts as they were available at issue time.",
   },
   verification: {
-    number: "04",
     title: "Forecast Verification & Model Performance",
     description: "Verification of historical M1.0+ onset forecasts.",
   },
   support: {
-    number: "05",
     title: "Supporting Information",
     description: "Data sources, provenance and how the forecasting pipeline is organized.",
   },
 };
 
-export default function FeatureDetailPage({ route, adapter, onNavigate }: FeatureDetailPageProps) {
+export default function FeatureDetailPage({ route, adapter }: FeatureDetailPageProps) {
   const detail = details[route];
   const isExplainability = route === "explainability";
   const artwork = detailArtwork[route];
@@ -73,12 +65,8 @@ export default function FeatureDetailPage({ route, adapter, onNavigate }: Featur
       </div>}
 
       <header className="feature-detail-heading">
-        <RouteLink to="home" onNavigate={onNavigate} className="detail-back-link">
-          <span aria-hidden="true">←</span> Main page
-        </RouteLink>
-        {!isExplainability && route !== "live" && <p className="detail-kicker">FEATURE {detail.number} / 05</p>}
         <h1 id="feature-detail-title" tabIndex={-1}>{detail.title}</h1>
-        <p className="detail-description">{detail.description}</p>
+        {route !== "replay" && route !== "verification" && <p className="detail-description">{detail.description}</p>}
       </header>
 
       <section className={`feature-detail-content feature-detail-content--${route}`}>

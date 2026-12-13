@@ -20,7 +20,8 @@ function adapterFor(key: "latest_available" | "latest_valid_zero" | "latest_unav
 describe("LiveView", () => {
   it("renders a valid 0% probability and marks fixture data as synthetic", async () => {
     render(<LiveView adapter={adapterFor("latest_valid_zero")} now={fixedNow} />);
-    expect(await screen.findByText("0%")).toBeInTheDocument();
+    expect(await screen.findByText("0%", { selector: ".live-probability" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Forecast 0% on a 0 to 100% scale/ })).toBeInTheDocument();
     expect(screen.getByText("SYNTHETIC FIXTURE")).toBeInTheDocument();
     expect(screen.getByText("EVENT PROBABILITY")).toBeInTheDocument();
     expect(screen.getAllByText(/01 Jan 2020 12:00:00 UTC/).length).toBeGreaterThan(0);
@@ -31,6 +32,7 @@ describe("LiveView", () => {
     expect(await screen.findByText(/Forecast unavailable/)).toBeInTheDocument();
     expect(screen.getByText("Observation quality reports stale or unavailable data.")).toBeInTheDocument();
     expect(screen.getByText("—")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: /0 to 100% scale/ })).toBeNull();
     unavailable.unmount();
 
     render(<LiveView adapter={adapterFor("latest_no_forecast")} now={fixedNow} />);
@@ -41,7 +43,7 @@ describe("LiveView", () => {
   it("labels expired fixture forecasts historical rather than current", async () => {
     render(<LiveView adapter={adapterFor("latest_available")} now={() => new Date("2021-01-01T12:00:00Z")} />);
     expect(await screen.findByText("HISTORICAL FORECAST · not current")).toBeInTheDocument();
-    expect(screen.getByText("25%")).toBeInTheDocument();
+    expect(screen.getByText("25%", { selector: ".live-probability" })).toBeInTheDocument();
     expect(screen.getByText("02 Jan 2020 12:00:00 UTC")).toBeInTheDocument();
     expect(screen.getByText("Raw model score")).toBeInTheDocument();
   });
@@ -100,10 +102,10 @@ describe("LiveView", () => {
       },
     };
     render(<LiveView adapter={adapter} now={fixedNow} />);
-    expect(await screen.findByText("25%")).toBeInTheDocument();
+    expect(await screen.findByText("25%", { selector: ".live-probability" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
     expect(await screen.findByText(/retaining last successful forecast/)).toBeInTheDocument();
-    expect(screen.getByText("25%")).toBeInTheDocument();
+    expect(screen.getByText("25%", { selector: ".live-probability" })).toBeInTheDocument();
   });
 
   it("reports loading and failure without inventing an empty forecast", async () => {
